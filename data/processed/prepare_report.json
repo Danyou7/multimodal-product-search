@@ -1,0 +1,20 @@
+{
+  "raw_rows": 44446,
+  "dropped_duplicate_id": 0,
+  "dropped_missing_label": 0,
+  "dropped_missing_image": 5,
+  "dropped_corrupt_image": 0,
+  "clean_rows": 44441,
+  "split_counts": {
+    "train": 31108,
+    "test": 6667,
+    "val": 6666
+  },
+  "sample_rows": 10012,
+  "sample_split_counts": {
+    "train": 7080,
+    "val": 1477,
+    "test": 1455
+  },
+  "seed": 42
+}
