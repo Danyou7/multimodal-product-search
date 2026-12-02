@@ -1,58 +1,58 @@
 method,id,lang,type,query,translation,ndcg@10,n_relevant,cause,note
-clip_b32,t006,id,category,sepatu olahraga,,0.0,64,,
-clip_b32,t008,id,category+color,kemeja putih,,0.078,14,,
-clip_b32,t014,id,category+color+gender,sepatu kasual hitam pria,,0.243,24,,
-clip_b32,t019,en,usage,winter clothes,,0.258,22,,
-clip_b32,t020,id,usage,pakaian musim dingin,,0.0,22,,
-clip_b32,t022,id,usage,pakaian olahraga,,0.0,50,,
-clip_b32,t024,id,usage,pakaian tradisional,,0.211,91,,
-clip_b32,t026,id,descriptive,sesuatu untuk dipakai di pantai,,0.073,53,,
-clip_b32,t028,id,descriptive,pakaian untuk wawancara kerja,,0.0,42,,
-clip_b32,t030,id,descriptive,sesuatu untuk melindungi mata dari sinar matahari,,0.0,33,,
-clip_b32,t034,id,category,sepatu hak tinggi,,0.249,43,,
-clip_b32,t038,id,category,ikat pinggang,,0.0,22,,
-clip_b32,t044,id,category+color,sabuk coklat,,0.237,9,,
-clip_b32,t048,id,category+color,kacamata hitam warna coklat,,0.0,9,,
-clip_b32,t050,id,category+color,sendal hitam,,0.152,14,,
-clip_b32,t053,en,category+gender,dress for women,,0.225,16,,
-clip_b32,t054,id,category+gender,dress cewek,,0.22,16,,
-clip_b32,t056,id,category+gender,celana panjang cowok,,0.0,17,,
-clip_b32,t058,id,category+gender,sepatu flat wanita,,0.23,14,,
-clip_b32,t060,id,category+gender,kaos anak laki-laki,,0.078,15,,
-clip_b32,t068,id,category+color+gender,kemeja biru pria,,0.0,23,,
-clip_b32,t072,id,category+color+gender,sepatu pantofel coklat pria,,0.173,7,,
-clip_b32,t073,en,category+color+gender,silver watch for women,,0.16,8,,
-clip_b32,t074,id,category+color+gender,jam tangan silver wanita,,0.164,8,,
-clip_b32,t076,id,category+color+gender,atasan hitam wanita,,0.0,9,,
-clip_b32,t080,id,usage,baju main anak,,0.0,41,,
-clip_b32,t082,id,usage,aksesoris olahraga,,0.0,14,,
-clip_b32,t084,id,usage,kemeja kantor,,0.139,33,,
-clip_b32,t085,en,descriptive,something to keep my trousers from falling down,,0.0,22,,
-clip_b32,t086,id,descriptive,buat nahan celana biar nggak melorot,,0.0,22,,
-clip_b32,t089,en,descriptive,a bag to carry my clothes to the gym,,0.083,7,,
-clip_b32,t090,id,descriptive,tas buat bawa baju ke gym,,0.0,7,,
-clip_b32,t092,id,descriptive,biar badan wangi seharian,,0.0,32,,
-clip_b32,t093,en,descriptive,something to wear under a shirt,,0.0,8,,
-clip_b32,t094,id,descriptive,kaos dalaman buat di bawah kemeja,,0.0,8,,
-clip_b32,t095,en,descriptive,an accessory to go with a formal suit,,0.0,11,,
-clip_b32,t096,id,descriptive,aksesoris pelengkap jas,,0.069,11,,
-clip_b32,t098,id,descriptive,pelindung kepala dari panas matahari,,0.0,13,,
-clip_b32,t100,id,descriptive,baju lebaran,,0.208,91,,
-clip_b32_translate,t019,en,usage,winter clothes,,0.258,22,,
-clip_b32_translate,t020,id,usage,pakaian musim dingin,Winter clothes,0.258,22,,
-clip_b32_translate,t046,id,category+color,kurta warna pink,pink quartta,0.0,10,,
-clip_b32_translate,t050,id,category+color,sendal hitam,Black slippers.,0.293,14,,
-clip_b32_translate,t053,en,category+gender,dress for women,,0.225,16,,
-clip_b32_translate,t054,id,category+gender,dress cewek,Girl dress,0.139,16,,
-clip_b32_translate,t072,id,category+color+gender,sepatu pantofel coklat pria,Men's brown pancakes.,0.0,7,,
-clip_b32_translate,t073,en,category+color+gender,silver watch for women,,0.16,8,,
-clip_b32_translate,t074,id,category+color+gender,jam tangan silver wanita,Silver lady watch,0.16,8,,
-clip_b32_translate,t085,en,descriptive,something to keep my trousers from falling down,,0.0,22,,
-clip_b32_translate,t086,id,descriptive,buat nahan celana biar nggak melorot,Don't let your pants down.,0.0,22,,
-clip_b32_translate,t089,en,descriptive,a bag to carry my clothes to the gym,,0.083,7,,
-clip_b32_translate,t090,id,descriptive,tas buat bawa baju ke gym,Bags for taking clothes to the gym.,0.0,7,,
-clip_b32_translate,t093,en,descriptive,something to wear under a shirt,,0.0,8,,
-clip_b32_translate,t094,id,descriptive,kaos dalaman buat di bawah kemeja,The underwear shirt under the shirt.,0.0,8,,
-clip_b32_translate,t095,en,descriptive,an accessory to go with a formal suit,,0.0,11,,
-clip_b32_translate,t096,id,descriptive,aksesoris pelengkap jas,Suit complement accessories,0.0,11,,
-clip_b32_translate,t100,id,descriptive,baju lebaran,width shirt,0.0,91,,
+clip_b32,t006,id,category,sepatu olahraga,,0.0,64,indonesian vocabulary,returns shoes but ignores 'olahraga' (sports): casual/formal shoes instead
+clip_b32,t008,id,category+color,kemeja putih,,0.078,14,indonesian vocabulary,"'kemeja' (shirt) not understood: ties, t-shirts, leggings"
+clip_b32,t014,id,category+color+gender,sepatu kasual hitam pria,,0.243,24,fine-grained type,colour and gender right; casual vs formal shoes confused
+clip_b32,t019,en,usage,winter clothes,,0.258,22,abstract usage,season is not visible in a product photo; English query fails too
+clip_b32,t020,id,usage,pakaian musim dingin,,0.0,22,indonesian vocabulary,returns t-shirts; English twin also weak (abstract usage)
+clip_b32,t022,id,usage,pakaian olahraga,,0.0,50,indonesian vocabulary,"'olahraga' not understood: ties, sarees, handbags"
+clip_b32,t024,id,usage,pakaian tradisional,,0.211,91,indonesian vocabulary,'tradisional' only partly recognised; mixed categories
+clip_b32,t026,id,descriptive,sesuatu untuk dipakai di pantai,,0.073,53,indonesian vocabulary,"'pantai' (beach) not understood: briefs, boxers; English twin works"
+clip_b32,t028,id,descriptive,pakaian untuk wawancara kerja,,0.0,42,indonesian vocabulary,random apparel; English twin works
+clip_b32,t030,id,descriptive,sesuatu untuk melindungi mata dari sinar matahari,,0.0,33,indonesian vocabulary,returns kurtas; English twin works
+clip_b32,t034,id,category,sepatu hak tinggi,,0.249,43,indonesian vocabulary,'hak tinggi' (high heels) partly lost: casual shoes mixed with heels
+clip_b32,t038,id,category,ikat pinggang,,0.0,22,indonesian vocabulary,'ikat pinggang' (belt) not understood
+clip_b32,t044,id,category+color,sabuk coklat,,0.237,9,indonesian vocabulary,"2 brown belts found, but 'coklat' (brown/chocolate) pulls in lip products"
+clip_b32,t048,id,category+color,kacamata hitam warna coklat,,0.0,9,indonesian vocabulary,'kacamata hitam' literally 'black glasses': brown wallets and t-shirts
+clip_b32,t050,id,category+color,sendal hitam,,0.152,14,indonesian vocabulary,informal spelling 'sendal'; black items of mixed types
+clip_b32,t053,en,category+gender,dress for women,,0.225,16,fine-grained type,kurtas and nightdresses ranked as dresses; visually similar at 60x80 px
+clip_b32,t054,id,category+gender,dress cewek,,0.22,16,fine-grained type,'dress' is a loanword and works; kurtas confused with dresses
+clip_b32,t056,id,category+gender,celana panjang cowok,,0.0,17,indonesian vocabulary,'celana panjang' (trousers) not understood: t-shirts
+clip_b32,t058,id,category+gender,sepatu flat wanita,,0.23,14,fine-grained type,flats confused with heels and other women's footwear
+clip_b32,t060,id,category+gender,kaos anak laki-laki,,0.078,15,gender/age,right type (t-shirts) but Men instead of Boys; age is not visible
+clip_b32,t068,id,category+color+gender,kemeja biru pria,,0.0,23,indonesian vocabulary,'kemeja' (shirt) lost: blue t-shirts and kurtas; colour right
+clip_b32,t072,id,category+color+gender,sepatu pantofel coklat pria,,0.173,7,indonesian vocabulary,'pantofel' is a local term: brown casual shoes instead of formal
+clip_b32,t073,en,category+color+gender,silver watch for women,,0.16,8,label noise,right type and gender; Silver vs Steel vs White dial labels overlap
+clip_b32,t074,id,category+color+gender,jam tangan silver wanita,,0.164,8,label noise,same as English twin: Steel/White watches look silver
+clip_b32,t076,id,category+color+gender,atasan hitam wanita,,0.0,9,indonesian vocabulary,"'atasan' (top) not understood: briefs, bras, kurtis"
+clip_b32,t080,id,usage,baju main anak,,0.0,41,indonesian vocabulary,'baju main anak' not understood: adult shirts
+clip_b32,t082,id,usage,aksesoris olahraga,,0.0,14,indonesian vocabulary,'aksesoris olahraga' not understood: ties
+clip_b32,t084,id,usage,kemeja kantor,,0.139,33,indonesian vocabulary,'kantor' (office) loosely mapped to ties; few formal shirts
+clip_b32,t085,en,descriptive,something to keep my trousers from falling down,,0.0,22,functional description,"describes a function, not an object: briefs, wallets"
+clip_b32,t086,id,descriptive,buat nahan celana biar nggak melorot,,0.0,22,functional description,English twin fails too; returns shorts and nightwear
+clip_b32,t089,en,descriptive,a bag to carry my clothes to the gym,,0.083,7,functional description,returns handbags; only 7 relevant products
+clip_b32,t090,id,descriptive,tas buat bawa baju ke gym,,0.0,7,functional description,English twin fails too; returns innerwear vests
+clip_b32,t092,id,descriptive,biar badan wangi seharian,,0.0,32,indonesian vocabulary,returns apparel; English twin works
+clip_b32,t093,en,descriptive,something to wear under a shirt,,0.0,8,distractor noun,"the query names a shirt, so CLIP retrieves shirts"
+clip_b32,t094,id,descriptive,kaos dalaman buat di bawah kemeja,,0.0,8,distractor noun,'kaos' (t-shirt) in the query dominates: t-shirts instead of vests
+clip_b32,t095,en,descriptive,an accessory to go with a formal suit,,0.0,11,relevance rule too narrow,"returns belts, a reasonable accessory for a suit, but rule allows only ties/cufflinks"
+clip_b32,t096,id,descriptive,aksesoris pelengkap jas,,0.069,11,indonesian vocabulary,random results; English twin fails too
+clip_b32,t098,id,descriptive,pelindung kepala dari panas matahari,,0.0,13,indonesian vocabulary,returns kurtas; English twin works
+clip_b32,t100,id,descriptive,baju lebaran,,0.208,91,indonesian vocabulary,'lebaran' not understood; the Ethnic rule itself is debatable
+clip_b32_translate,t019,en,usage,winter clothes,,0.258,22,abstract usage,"English query, unchanged by the translate method"
+clip_b32_translate,t020,id,usage,pakaian musim dingin,Winter clothes,0.258,22,abstract usage,translated correctly ('Winter clothes'); fails like the English twin
+clip_b32_translate,t046,id,category+color,kurta warna pink,pink quartta,0.0,10,translation error,'kurta' -> 'quartta': pink items of any type
+clip_b32_translate,t050,id,category+color,sendal hitam,Black slippers.,0.293,14,relevance rule too narrow,'Black slippers' -> black flip flops; 'sendal' covers flip flops in Indonesian
+clip_b32_translate,t053,en,category+gender,dress for women,,0.225,16,fine-grained type,"English query, unchanged by the translate method"
+clip_b32_translate,t054,id,category+gender,dress cewek,Girl dress,0.139,16,translation error,'cewek' -> 'Girl': Girls' dresses and tops
+clip_b32_translate,t072,id,category+color+gender,sepatu pantofel coklat pria,Men's brown pancakes.,0.0,7,translation error,'pantofel' -> 'pancakes'
+clip_b32_translate,t073,en,category+color+gender,silver watch for women,,0.16,8,label noise,"English query, unchanged by the translate method"
+clip_b32_translate,t074,id,category+color+gender,jam tangan silver wanita,Silver lady watch,0.16,8,label noise,translated fine; Steel/White watches look silver
+clip_b32_translate,t085,en,descriptive,something to keep my trousers from falling down,,0.0,22,functional description,"English query, unchanged by the translate method"
+clip_b32_translate,t086,id,descriptive,buat nahan celana biar nggak melorot,Don't let your pants down.,0.0,22,functional description,translation also loses the belt idea; 'pants' retrieves briefs
+clip_b32_translate,t089,en,descriptive,a bag to carry my clothes to the gym,,0.083,7,functional description,"English query, unchanged by the translate method"
+clip_b32_translate,t090,id,descriptive,tas buat bawa baju ke gym,Bags for taking clothes to the gym.,0.0,7,functional description,translated correctly; fails like the English twin
+clip_b32_translate,t093,en,descriptive,something to wear under a shirt,,0.0,8,distractor noun,"English query, unchanged by the translate method"
+clip_b32_translate,t094,id,descriptive,kaos dalaman buat di bawah kemeja,The underwear shirt under the shirt.,0.0,8,distractor noun,'under the shirt' retrieves shirts
+clip_b32_translate,t095,en,descriptive,an accessory to go with a formal suit,,0.0,11,relevance rule too narrow,"English query, unchanged by the translate method"
+clip_b32_translate,t096,id,descriptive,aksesoris pelengkap jas,Suit complement accessories,0.0,11,distractor noun,'Suit' pulls in trousers
+clip_b32_translate,t100,id,descriptive,baju lebaran,width shirt,0.0,91,translation error,'baju lebaran' -> 'width shirt'
