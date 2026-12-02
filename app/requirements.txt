@@ -1,0 +1,12 @@
+# Hugging Face Space (CPU). gradio 5.x keeps huggingface_hub < 1.0, which transformers 4.x needs.
+gradio>=5.50,<6
+huggingface_hub>=0.34,<1.0
+transformers>=4.40,<5
+sentencepiece
+open_clip_torch>=2.24
+torch>=2.1
+faiss-cpu>=1.8
+pandas>=2.2
+pyarrow>=15
+numpy>=1.26
+pillow>=10
