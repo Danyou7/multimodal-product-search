@@ -28,3 +28,73 @@
 {"id": "t028", "query": "pakaian untuk wawancara kerja", "lang": "id", "paired_with": "t027", "relevant_if": {"usage": "Formal", "masterCategory": "Apparel"}, "type": "descriptive"}
 {"id": "t029", "query": "something to protect my eyes from the sun", "lang": "en", "paired_with": "t030", "relevant_if": {"articleType": "Sunglasses"}, "type": "descriptive"}
 {"id": "t030", "query": "sesuatu untuk melindungi mata dari sinar matahari", "lang": "id", "paired_with": "t029", "relevant_if": {"articleType": "Sunglasses"}, "type": "descriptive"}
+{"id": "t031", "query": "t-shirt", "lang": "en", "paired_with": "t032", "relevant_if": {"articleType": "Tshirts"}, "type": "category"}
+{"id": "t032", "query": "kaos", "lang": "id", "paired_with": "t031", "relevant_if": {"articleType": "Tshirts"}, "type": "category"}
+{"id": "t033", "query": "high heels", "lang": "en", "paired_with": "t034", "relevant_if": {"articleType": "Heels"}, "type": "category"}
+{"id": "t034", "query": "sepatu hak tinggi", "lang": "id", "paired_with": "t033", "relevant_if": {"articleType": "Heels"}, "type": "category"}
+{"id": "t035", "query": "lipstick", "lang": "en", "paired_with": "t036", "relevant_if": {"articleType": "Lipstick"}, "type": "category"}
+{"id": "t036", "query": "lipstik", "lang": "id", "paired_with": "t035", "relevant_if": {"articleType": "Lipstick"}, "type": "category"}
+{"id": "t037", "query": "belt", "lang": "en", "paired_with": "t038", "relevant_if": {"articleType": "Belts"}, "type": "category"}
+{"id": "t038", "query": "ikat pinggang", "lang": "id", "paired_with": "t037", "relevant_if": {"articleType": "Belts"}, "type": "category"}
+{"id": "t039", "query": "earrings", "lang": "en", "paired_with": "t040", "relevant_if": {"articleType": "Earrings"}, "type": "category"}
+{"id": "t040", "query": "anting", "lang": "id", "paired_with": "t039", "relevant_if": {"articleType": "Earrings"}, "type": "category"}
+{"id": "t041", "query": "blue jeans", "lang": "en", "paired_with": "t042", "relevant_if": {"articleType": "Jeans", "baseColour": "Blue"}, "type": "category+color"}
+{"id": "t042", "query": "celana jeans biru", "lang": "id", "paired_with": "t041", "relevant_if": {"articleType": "Jeans", "baseColour": "Blue"}, "type": "category+color"}
+{"id": "t043", "query": "brown belt", "lang": "en", "paired_with": "t044", "relevant_if": {"articleType": "Belts", "baseColour": "Brown"}, "type": "category+color"}
+{"id": "t044", "query": "sabuk coklat", "lang": "id", "paired_with": "t043", "relevant_if": {"articleType": "Belts", "baseColour": "Brown"}, "type": "category+color"}
+{"id": "t045", "query": "pink kurta", "lang": "en", "paired_with": "t046", "relevant_if": {"articleType": "Kurtas", "baseColour": "Pink"}, "type": "category+color"}
+{"id": "t046", "query": "kurta warna pink", "lang": "id", "paired_with": "t045", "relevant_if": {"articleType": "Kurtas", "baseColour": "Pink"}, "type": "category+color"}
+{"id": "t047", "query": "brown sunglasses", "lang": "en", "paired_with": "t048", "relevant_if": {"articleType": "Sunglasses", "baseColour": "Brown"}, "type": "category+color"}
+{"id": "t048", "query": "kacamata hitam warna coklat", "lang": "id", "paired_with": "t047", "relevant_if": {"articleType": "Sunglasses", "baseColour": "Brown"}, "type": "category+color"}
+{"id": "t049", "query": "black sandals", "lang": "en", "paired_with": "t050", "relevant_if": {"articleType": "Sandals", "baseColour": "Black"}, "type": "category+color"}
+{"id": "t050", "query": "sendal hitam", "lang": "id", "paired_with": "t049", "relevant_if": {"articleType": "Sandals", "baseColour": "Black"}, "type": "category+color"}
+{"id": "t051", "query": "red lipstick", "lang": "en", "paired_with": "t052", "relevant_if": {"articleType": "Lipstick", "baseColour": "Red"}, "type": "category+color"}
+{"id": "t052", "query": "lipstik merah", "lang": "id", "paired_with": "t051", "relevant_if": {"articleType": "Lipstick", "baseColour": "Red"}, "type": "category+color"}
+{"id": "t053", "query": "dress for women", "lang": "en", "paired_with": "t054", "relevant_if": {"articleType": "Dresses", "gender": "Women"}, "type": "category+gender"}
+{"id": "t054", "query": "dress cewek", "lang": "id", "paired_with": "t053", "relevant_if": {"articleType": "Dresses", "gender": "Women"}, "type": "category+gender"}
+{"id": "t055", "query": "men's trousers", "lang": "en", "paired_with": "t056", "relevant_if": {"articleType": "Trousers", "gender": "Men"}, "type": "category+gender"}
+{"id": "t056", "query": "celana panjang cowok", "lang": "id", "paired_with": "t055", "relevant_if": {"articleType": "Trousers", "gender": "Men"}, "type": "category+gender"}
+{"id": "t057", "query": "flat shoes for women", "lang": "en", "paired_with": "t058", "relevant_if": {"articleType": "Flats", "gender": "Women"}, "type": "category+gender"}
+{"id": "t058", "query": "sepatu flat wanita", "lang": "id", "paired_with": "t057", "relevant_if": {"articleType": "Flats", "gender": "Women"}, "type": "category+gender"}
+{"id": "t059", "query": "t-shirt for boys", "lang": "en", "paired_with": "t060", "relevant_if": {"articleType": "Tshirts", "gender": "Boys"}, "type": "category+gender"}
+{"id": "t060", "query": "kaos anak laki-laki", "lang": "id", "paired_with": "t059", "relevant_if": {"articleType": "Tshirts", "gender": "Boys"}, "type": "category+gender"}
+{"id": "t061", "query": "grey t-shirt for men", "lang": "en", "paired_with": "t062", "relevant_if": {"articleType": "Tshirts", "baseColour": "Grey", "gender": "Men"}, "type": "category+color+gender"}
+{"id": "t062", "query": "kaos abu-abu cowok", "lang": "id", "paired_with": "t061", "relevant_if": {"articleType": "Tshirts", "baseColour": "Grey", "gender": "Men"}, "type": "category+color+gender"}
+{"id": "t063", "query": "white sports shoes for men", "lang": "en", "paired_with": "t064", "relevant_if": {"articleType": "Sports Shoes", "baseColour": "White", "gender": "Men"}, "type": "category+color+gender"}
+{"id": "t064", "query": "sepatu sport putih cowok", "lang": "id", "paired_with": "t063", "relevant_if": {"articleType": "Sports Shoes", "baseColour": "White", "gender": "Men"}, "type": "category+color+gender"}
+{"id": "t065", "query": "black watch for men", "lang": "en", "paired_with": "t066", "relevant_if": {"articleType": "Watches", "baseColour": "Black", "gender": "Men"}, "type": "category+color+gender"}
+{"id": "t066", "query": "jam tangan hitam pria", "lang": "id", "paired_with": "t065", "relevant_if": {"articleType": "Watches", "baseColour": "Black", "gender": "Men"}, "type": "category+color+gender"}
+{"id": "t067", "query": "blue shirt for men", "lang": "en", "paired_with": "t068", "relevant_if": {"articleType": "Shirts", "baseColour": "Blue", "gender": "Men"}, "type": "category+color+gender"}
+{"id": "t068", "query": "kemeja biru pria", "lang": "id", "paired_with": "t067", "relevant_if": {"articleType": "Shirts", "baseColour": "Blue", "gender": "Men"}, "type": "category+color+gender"}
+{"id": "t069", "query": "black heels for women", "lang": "en", "paired_with": "t070", "relevant_if": {"articleType": "Heels", "baseColour": "Black", "gender": "Women"}, "type": "category+color+gender"}
+{"id": "t070", "query": "high heels hitam cewek", "lang": "id", "paired_with": "t069", "relevant_if": {"articleType": "Heels", "baseColour": "Black", "gender": "Women"}, "type": "category+color+gender"}
+{"id": "t071", "query": "brown formal shoes for men", "lang": "en", "paired_with": "t072", "relevant_if": {"articleType": "Formal Shoes", "baseColour": "Brown", "gender": "Men"}, "type": "category+color+gender"}
+{"id": "t072", "query": "sepatu pantofel coklat pria", "lang": "id", "paired_with": "t071", "relevant_if": {"articleType": "Formal Shoes", "baseColour": "Brown", "gender": "Men"}, "type": "category+color+gender"}
+{"id": "t073", "query": "silver watch for women", "lang": "en", "paired_with": "t074", "relevant_if": {"articleType": "Watches", "baseColour": "Silver", "gender": "Women"}, "type": "category+color+gender"}
+{"id": "t074", "query": "jam tangan silver wanita", "lang": "id", "paired_with": "t073", "relevant_if": {"articleType": "Watches", "baseColour": "Silver", "gender": "Women"}, "type": "category+color+gender"}
+{"id": "t075", "query": "black top for women", "lang": "en", "paired_with": "t076", "relevant_if": {"articleType": "Tops", "baseColour": "Black", "gender": "Women"}, "type": "category+color+gender"}
+{"id": "t076", "query": "atasan hitam wanita", "lang": "id", "paired_with": "t075", "relevant_if": {"articleType": "Tops", "baseColour": "Black", "gender": "Women"}, "type": "category+color+gender"}
+{"id": "t077", "query": "casual outfit for women", "lang": "en", "paired_with": "t078", "relevant_if": {"usage": "Casual", "gender": "Women", "masterCategory": "Apparel"}, "type": "usage"}
+{"id": "t078", "query": "outfit santai cewek", "lang": "id", "paired_with": "t077", "relevant_if": {"usage": "Casual", "gender": "Women", "masterCategory": "Apparel"}, "type": "usage"}
+{"id": "t079", "query": "casual clothes for kids", "lang": "en", "paired_with": "t080", "relevant_if": {"usage": "Casual", "gender": ["Boys", "Girls"], "masterCategory": "Apparel"}, "type": "usage"}
+{"id": "t080", "query": "baju main anak", "lang": "id", "paired_with": "t079", "relevant_if": {"usage": "Casual", "gender": ["Boys", "Girls"], "masterCategory": "Apparel"}, "type": "usage"}
+{"id": "t081", "query": "sports accessories", "lang": "en", "paired_with": "t082", "relevant_if": {"usage": "Sports", "masterCategory": "Accessories"}, "type": "usage"}
+{"id": "t082", "query": "aksesoris olahraga", "lang": "id", "paired_with": "t081", "relevant_if": {"usage": "Sports", "masterCategory": "Accessories"}, "type": "usage"}
+{"id": "t083", "query": "formal shirt for the office", "lang": "en", "paired_with": "t084", "relevant_if": {"articleType": "Shirts", "usage": "Formal"}, "type": "usage"}
+{"id": "t084", "query": "kemeja kantor", "lang": "id", "paired_with": "t083", "relevant_if": {"articleType": "Shirts", "usage": "Formal"}, "type": "usage"}
+{"id": "t085", "query": "something to keep my trousers from falling down", "lang": "en", "paired_with": "t086", "relevant_if": {"articleType": "Belts"}, "type": "descriptive"}
+{"id": "t086", "query": "buat nahan celana biar nggak melorot", "lang": "id", "paired_with": "t085", "relevant_if": {"articleType": "Belts"}, "type": "descriptive"}
+{"id": "t087", "query": "something to color my lips", "lang": "en", "paired_with": "t088", "relevant_if": {"articleType": ["Lipstick", "Lip Gloss"]}, "type": "descriptive"}
+{"id": "t088", "query": "buat warnain bibir", "lang": "id", "paired_with": "t087", "relevant_if": {"articleType": ["Lipstick", "Lip Gloss"]}, "type": "descriptive"}
+{"id": "t089", "query": "a bag to carry my clothes to the gym", "lang": "en", "paired_with": "t090", "relevant_if": {"articleType": ["Duffel Bag", "Backpacks"]}, "type": "descriptive"}
+{"id": "t090", "query": "tas buat bawa baju ke gym", "lang": "id", "paired_with": "t089", "relevant_if": {"articleType": ["Duffel Bag", "Backpacks"]}, "type": "descriptive"}
+{"id": "t091", "query": "something to make me smell nice all day", "lang": "en", "paired_with": "t092", "relevant_if": {"articleType": ["Deodorant", "Perfume and Body Mist"]}, "type": "descriptive"}
+{"id": "t092", "query": "biar badan wangi seharian", "lang": "id", "paired_with": "t091", "relevant_if": {"articleType": ["Deodorant", "Perfume and Body Mist"]}, "type": "descriptive"}
+{"id": "t093", "query": "something to wear under a shirt", "lang": "en", "paired_with": "t094", "relevant_if": {"articleType": "Innerwear Vests"}, "type": "descriptive"}
+{"id": "t094", "query": "kaos dalaman buat di bawah kemeja", "lang": "id", "paired_with": "t093", "relevant_if": {"articleType": "Innerwear Vests"}, "type": "descriptive"}
+{"id": "t095", "query": "an accessory to go with a formal suit", "lang": "en", "paired_with": "t096", "relevant_if": {"articleType": ["Ties", "Cufflinks"]}, "type": "descriptive"}
+{"id": "t096", "query": "aksesoris pelengkap jas", "lang": "id", "paired_with": "t095", "relevant_if": {"articleType": ["Ties", "Cufflinks"]}, "type": "descriptive"}
+{"id": "t097", "query": "something to protect my head from the sun", "lang": "en", "paired_with": "t098", "relevant_if": {"articleType": "Caps"}, "type": "descriptive"}
+{"id": "t098", "query": "pelindung kepala dari panas matahari", "lang": "id", "paired_with": "t097", "relevant_if": {"articleType": "Caps"}, "type": "descriptive"}
+{"id": "t099", "query": "outfit for Eid celebration", "lang": "en", "paired_with": "t100", "relevant_if": {"usage": "Ethnic", "masterCategory": "Apparel"}, "type": "descriptive"}
+{"id": "t100", "query": "baju lebaran", "lang": "id", "paired_with": "t099", "relevant_if": {"usage": "Ethnic", "masterCategory": "Apparel"}, "type": "descriptive"}
