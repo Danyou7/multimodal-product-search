@@ -1,4 +1,4 @@
-"""Evaluate text -> image retrieval for every method in a config and save the run to eval/results/<run_id>/.
+"""Evaluate text -> image and image -> image retrieval for a config; save the run to eval/results/<run_id>/.
 
 Usage:
     python -m src.evaluate --config configs/experiments.yaml
@@ -13,16 +13,17 @@ import subprocess
 import time
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any, Callable, Protocol
 
 import numpy as np
 import open_clip
 import pandas as pd
 import sklearn
 import yaml
+from PIL import Image
 
 from src.baselines import TfidfSearcher
-from src.embed import MODELS, Encoder, load_or_embed
+from src.embed import IMAGES_DIR, MODELS, Encoder, load_or_embed
 from src.index import build_index
 from src.search import top_k
 from src.validate_queries import load_queries, relevant_mask, validate
@@ -31,6 +32,8 @@ DEPTH = 10  # ranking depth used for every metric
 RECALL_K, PRECISION_K = (1, 5, 10), (5, 10)
 METRICS = [f"recall@{k}" for k in RECALL_K] + [f"precision@{k}" for k in PRECISION_K] + ["map@10", "ndcg@10"]
 RESULTS = Path("eval/results")
+# Image -> image relevance: strict needs the same type and colour, loose only the same type.
+IMAGE_RELEVANCE = {"strict": ["articleType", "baseColour"], "loose": ["articleType"]}
 
 
 class Method(Protocol):
@@ -41,7 +44,7 @@ class Method(Protocol):
 
 
 class ClipMethod:
-    """Zero-shot CLIP: text embedding vs cached image embeddings of the searchable products."""
+    """Zero-shot CLIP: query embedding vs cached image embeddings of the searchable products."""
 
     def __init__(self, name: str, data_path: Path, mask: np.ndarray):
         emb, ids = load_or_embed(name, data_path)
@@ -51,8 +54,11 @@ class ClipMethod:
     def encode(self, query: str) -> np.ndarray:
         return self.enc.encode_texts([query])[0]
 
-    def search(self, q: np.ndarray, k: int) -> np.ndarray:
-        return top_k(self.index, self.ids, q, k)[0]
+    def encode_image(self, image: Image.Image) -> np.ndarray:
+        return self.enc.encode_images([image])[0]
+
+    def search(self, q: np.ndarray, k: int, exclude_id: int | None = None) -> np.ndarray:
+        return top_k(self.index, self.ids, q, k, exclude_id)[0]
 
     def index_bytes(self) -> int:
         return self.index.ntotal * self.index.d * 4  # flat float32 vectors
@@ -95,28 +101,27 @@ def paired_bootstrap(a: np.ndarray, b: np.ndarray, n: int = 1000, seed: int = 42
     return float(d.mean()), float(lo), float(hi)
 
 
-def _groups(per_query: pd.DataFrame) -> dict[str, pd.Series]:
-    """Row masks for the overall set, each language and each query type."""
+def _groups(per_query: pd.DataFrame, cols: list[str]) -> dict[str, pd.Series]:
+    """Row masks for the overall set and for each value of each grouping column."""
     g = {"all": pd.Series(True, index=per_query.index)}
-    g |= {f"lang={v}": per_query["lang"] == v for v in sorted(per_query["lang"].unique())}
-    g |= {f"type={v}": per_query["type"] == v for v in sorted(per_query["type"].unique())}
+    for c in cols:
+        g |= {f"{c}={v}": per_query[c] == v for v in sorted(per_query[c].unique())}
     return g
 
 
-def summarize(per_query: pd.DataFrame) -> pd.DataFrame:
+def summarize(per_query: pd.DataFrame, cols: list[str]) -> pd.DataFrame:
     rows = []
-    for gname, mask in _groups(per_query).items():
+    for gname, mask in _groups(per_query, cols).items():
         for method, df in per_query[mask].groupby("method", sort=False):
             rows.append({"method": method, "group": gname, "n_queries": len(df), **df[METRICS].mean().to_dict()})
     return pd.DataFrame(rows)
 
 
-def compare(per_query: pd.DataFrame, pairs: list[list[str]], n: int, seed: int) -> pd.DataFrame:
-    """Paired bootstrap per comparison, metric and group (overall and per language)."""
+def compare(per_query: pd.DataFrame, pairs: list[list[str]], n: int, seed: int, cols: list[str]) -> pd.DataFrame:
+    """Paired bootstrap of (method - reference) per comparison, metric and group."""
     rows = []
-    groups = {k: v for k, v in _groups(per_query).items() if not k.startswith("type=")}  # type groups too small for CIs
     for method, ref in pairs:
-        for gname, mask in groups.items():
+        for gname, mask in _groups(per_query, cols).items():
             a = per_query[mask & (per_query["method"] == method)].set_index("id")
             b = per_query[mask & (per_query["method"] == ref)].set_index("id").loc[a.index]
             for m in METRICS:
@@ -137,10 +142,59 @@ def latency(per_query: pd.DataFrame, index_bytes: dict[str, int]) -> pd.DataFram
     return pd.DataFrame(rows)
 
 
+def run_queries(name: str, items: list[tuple[Any, Any, dict]], encode: Callable, search: Callable,
+                relevant: Callable[[Any], dict[str, set[int]]]) -> tuple[list[dict], list[dict]]:
+    """Time encode + search for each (query id, query, info) and score it under each relevance definition."""
+    rows, rankings = [], []
+    for qid, query, info in items:
+        t0 = time.perf_counter()
+        enc = encode(query)
+        t1 = time.perf_counter()
+        ranked = search(enc, qid)
+        t2 = time.perf_counter()
+        timing = {"encode_ms": (t1 - t0) * 1e3, "search_ms": (t2 - t1) * 1e3, "total_ms": (t2 - t0) * 1e3}
+        for rel_name, rel in relevant(qid).items():
+            rows.append({"method": name, "id": qid, **info, "relevance": rel_name, "n_relevant": len(rel),
+                         **query_metrics(ranked, rel), **timing})
+        rankings.append({"method": name, "id": qid if isinstance(qid, str) else int(qid),
+                         "ranked": [int(i) for i in ranked]})
+    return rows, rankings
+
+
+def sample_image_queries(pool: pd.DataFrame, n: int, seed: int) -> pd.DataFrame:
+    """Random products that have at least one other product with the same type and colour (strict relevance)."""
+    group_size = pool.groupby(IMAGE_RELEVANCE["strict"])["id"].transform("size")
+    eligible = pool[group_size >= 2]
+    return eligible.sample(min(n, len(eligible)), random_state=seed).sort_values("id")
+
+
+def image_relevance(pool: pd.DataFrame) -> Callable[[int], dict[str, set[int]]]:
+    """Map a query product id to its strict and loose relevant sets (the query product itself excluded)."""
+    keyed = pool.set_index("id")
+    groups = {name: pool.groupby(cols)["id"].apply(set) for name, cols in IMAGE_RELEVANCE.items()}
+
+    def relevant(pid: int) -> dict[str, set[int]]:
+        row = keyed.loc[pid]
+        return {name: groups[name][tuple(row[c] for c in cols) if len(cols) > 1 else row[cols[0]]] - {pid}
+                for name, cols in IMAGE_RELEVANCE.items()}
+    return relevant
+
+
+def _write(out: Path, prefix: str, per_query: pd.DataFrame, summary: pd.DataFrame, comparisons: pd.DataFrame,
+           lat: pd.DataFrame, rankings: list[dict]) -> None:
+    per_query.to_csv(out / f"{prefix}per_query.csv", index=False)
+    summary.to_csv(out / f"{prefix}summary.csv", index=False)
+    comparisons.to_csv(out / f"{prefix}comparisons.csv", index=False)
+    lat.to_csv(out / f"{prefix}latency.csv", index=False)
+    with open(out / f"{prefix}rankings.jsonl", "w") as f:
+        f.writelines(json.dumps(r) + "\n" for r in rankings)
+
+
 def _git_commit() -> str:
     try:
         sha = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, check=True).stdout
-        dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], capture_output=True, text=True).stdout.strip()
+        dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"],
+                               capture_output=True, text=True).stdout.strip()
         return sha.strip() + ("-dirty" if dirty else "")
     except (OSError, subprocess.CalledProcessError):
         return "unknown"
@@ -152,57 +206,79 @@ def run(config_path: Path) -> Path:
     products = pd.read_parquet(data_path)
     mask = (products["split"] == cfg["split"]).to_numpy()
     pool = products[mask].reset_index(drop=True)
-
-    queries = load_queries(Path(cfg["queries"]))
-    _, issues = validate(queries, {"pool": pool}, primary="pool")
-    if errors := [i for i in issues if i[0] == "error"]:
-        raise SystemExit(f"Fix query errors first (python -m src.validate_queries): {errors[:5]}")
-    relevant = {q["id"]: set(pool.loc[relevant_mask(pool, q["relevant_if"]), "id"]) for q in queries}
-
-    rows, rankings, index_bytes = [], [], {}
-    for name in cfg["methods"]:
-        print(f"Evaluating {name} on {len(pool)} products, {len(queries)} queries")
-        m = build_method(name, pool, data_path, mask)
-        m.search(m.encode("warm up"), DEPTH)  # exclude one-off initialisation from latency
-        for q in queries:
-            t0 = time.perf_counter()
-            enc = m.encode(q["query"])
-            t1 = time.perf_counter()
-            ranked = m.search(enc, DEPTH)
-            t2 = time.perf_counter()
-            rows.append({"method": name, "id": q["id"], "lang": q["lang"], "type": q["type"],
-                         "n_relevant": len(relevant[q["id"]]), **query_metrics(ranked, relevant[q["id"]]),
-                         "encode_ms": (t1 - t0) * 1e3, "search_ms": (t2 - t1) * 1e3, "total_ms": (t2 - t0) * 1e3})
-            rankings.append({"method": name, "id": q["id"], "ranked": [int(i) for i in ranked]})
-        index_bytes[name] = m.index_bytes()
-
-    per_query = pd.DataFrame(rows)
     bs = cfg.get("bootstrap", {})
-    summary = summarize(per_query)
-    comparisons = compare(per_query, cfg.get("comparisons", []), bs.get("n_resamples", 1000), bs.get("seed", 42))
-    lat = latency(per_query, index_bytes)
+    n_boot, seed = bs.get("n_resamples", 1000), bs.get("seed", 42)
+    methods: dict[str, Method] = {}
+
+    def method(name: str) -> Method:
+        if name not in methods:
+            methods[name] = build_method(name, pool, data_path, mask)
+            methods[name].search(methods[name].encode("warm up"), DEPTH)  # keep one-off init out of latency
+        return methods[name]
 
     out = RESULTS / datetime.now().strftime("%Y%m%d-%H%M%S")
     out.mkdir(parents=True)
     shutil.copy(config_path, out / "config.yaml")
-    meta = {"date": datetime.now().isoformat(timespec="seconds"), "git_commit": _git_commit(),
-            "data": str(data_path), "split": cfg["split"], "n_products": len(pool), "n_queries": len(queries),
-            "methods": {n: method_info(n) for n in cfg["methods"]}}
+    meta: dict[str, Any] = {"date": datetime.now().isoformat(timespec="seconds"), "git_commit": _git_commit(),
+                            "data": str(data_path), "split": cfg["split"], "n_products": len(pool)}
+
+    # Text -> image
+    queries = load_queries(Path(cfg["queries"]))
+    _, issues = validate(queries, {"pool": pool}, primary="pool")
+    if errors := [i for i in issues if i[0] == "error"]:
+        raise SystemExit(f"Fix query errors first (python -m src.validate_queries): {errors[:5]}")
+    text_rel = {q["id"]: {"metadata": set(pool.loc[relevant_mask(pool, q["relevant_if"]), "id"])} for q in queries}
+    items = [(q["id"], q["query"], {"lang": q["lang"], "type": q["type"]}) for q in queries]
+    rows, rankings = [], []
+    for name in cfg["methods"]:
+        print(f"[text] {name}: {len(queries)} queries over {len(pool)} products")
+        m = method(name)
+        r, rk = run_queries(name, items, m.encode, lambda q, _: m.search(q, DEPTH), text_rel.__getitem__)
+        rows += r
+        rankings += rk
+    per_query = pd.DataFrame(rows).drop(columns="relevance")
+    text = (per_query, summarize(per_query, ["lang", "type"]),
+            compare(per_query, cfg.get("comparisons", []), n_boot, seed, ["lang"]),  # type groups too small for CIs
+            latency(per_query, {n: method(n).index_bytes() for n in cfg["methods"]}), rankings)
+    _write(out, "", *text)
+    meta |= {"n_queries": len(queries)}
+
+    # Image -> image
+    img_cfg = cfg.get("image_queries")
+    if img_cfg:
+        q_products = sample_image_queries(pool, img_cfg.get("n", 500), img_cfg.get("seed", 42))
+        items = [(int(r.id), r.image_path, {"masterCategory": r.masterCategory}) for r in q_products.itertuples()]
+        relevant = image_relevance(pool)
+        rows, rankings = [], []
+        for name in img_cfg["methods"]:
+            print(f"[image] {name}: {len(items)} queries over {len(pool)} products")
+            m = method(name)
+            # Images are loaded before timing: latency covers encoding + search, not disk reads.
+            images = {path: Image.open(IMAGES_DIR / path).convert("RGB") for _, path, _ in items}
+            r, rk = run_queries(name, items, lambda p: m.encode_image(images[p]),
+                                lambda q, qid: m.search(q, DEPTH, exclude_id=qid), relevant)
+            rows += r
+            rankings += rk
+        img_pq = pd.DataFrame(rows)
+        img_summary = pd.concat([summarize(df, ["masterCategory"]).assign(relevance=rel)
+                                 for rel, df in img_pq.groupby("relevance", sort=False)])
+        img_comp = pd.concat([compare(df, img_cfg.get("comparisons", []), n_boot, seed, []).assign(relevance=rel)
+                              for rel, df in img_pq.groupby("relevance", sort=False)])
+        img_lat = latency(img_pq[img_pq["relevance"] == "strict"], {n: method(n).index_bytes() for n in img_cfg["methods"]})
+        _write(out, "image_", img_pq, img_summary, img_comp, img_lat, rankings)
+        meta |= {"n_image_queries": len(items), "image_relevance": IMAGE_RELEVANCE}
+        _print_report("Image -> image", img_summary, img_comp, img_lat)
+
+    meta["methods"] = {n: method_info(n) for n in methods}
     (out / "meta.json").write_text(json.dumps(meta, indent=2))
-    per_query.to_csv(out / "per_query.csv", index=False)
-    summary.to_csv(out / "summary.csv", index=False)
-    comparisons.to_csv(out / "comparisons.csv", index=False)
-    lat.to_csv(out / "latency.csv", index=False)
-    with open(out / "rankings.jsonl", "w") as f:
-        f.writelines(json.dumps(r) + "\n" for r in rankings)
-    _print_report(summary, comparisons, lat)
+    _print_report("Text -> image", *text[1:4])
     print(f"\nSaved run to {out}")
     return out
 
 
-def _print_report(summary: pd.DataFrame, comparisons: pd.DataFrame, lat: pd.DataFrame) -> None:
-    with pd.option_context("display.width", 200, "display.float_format", "{:.3f}".format):
-        print("\n## Metrics (mean over queries)\n", summary.to_string(index=False))
+def _print_report(title: str, summary: pd.DataFrame, comparisons: pd.DataFrame, lat: pd.DataFrame) -> None:
+    with pd.option_context("display.width", 200, "display.max_rows", None, "display.float_format", "{:.3f}".format):
+        print(f"\n# {title}\n## Metrics (mean over queries)\n", summary.to_string(index=False))
         if not comparisons.empty:
             print("\n## Paired bootstrap: method - reference, 95% CI\n", comparisons.to_string(index=False))
         print("\n## Latency (ms) and index size\n", lat.to_string(index=False))

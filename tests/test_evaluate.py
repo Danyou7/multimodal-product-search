@@ -3,7 +3,24 @@ import pandas as pd
 import pytest
 
 from src.baselines import TfidfSearcher
-from src.evaluate import paired_bootstrap, query_metrics
+from src.evaluate import image_relevance, paired_bootstrap, query_metrics, sample_image_queries
+
+POOL = pd.DataFrame({
+    "id": [1, 2, 3, 4, 5],
+    "articleType": ["Shirts", "Shirts", "Shirts", "Jeans", "Watches"],
+    "baseColour": ["Red", "Red", "Blue", "Blue", "Black"],
+})
+
+
+def test_image_queries_need_a_strict_match() -> None:
+    q = sample_image_queries(POOL, n=10, seed=0)
+    assert q["id"].tolist() == [1, 2]  # 3, 4, 5 have no other product with the same type and colour
+
+
+def test_image_relevance_excludes_query_itself() -> None:
+    rel = image_relevance(POOL)
+    assert rel(1) == {"strict": {2}, "loose": {2, 3}}
+    assert rel(5) == {"strict": set(), "loose": set()}
 
 
 def test_query_metrics_hand_computed() -> None:

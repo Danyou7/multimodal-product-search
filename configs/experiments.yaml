@@ -5,6 +5,11 @@ queries: eval/text_queries.jsonl
 methods: [tfidf, clip_b32]
 comparisons:           # [method, reference]: paired bootstrap of (method - reference) per query
   - [clip_b32, tfidf]
+image_queries:         # image -> image: random test products as queries, each excluded from its own results
+  n: 500
+  seed: 42
+  methods: [clip_b32]
+  comparisons: []
 bootstrap:
   n_resamples: 1000
   seed: 42
