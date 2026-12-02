@@ -1,10 +1,11 @@
-"""Assemble a self-contained Hugging Face Space in `space/` from the prebuilt clip_b32 index.
+"""Build the demo asset bundle in `demo_assets/` from the prebuilt clip_b32 index.
 
-The bundle holds the app, the `src` modules it imports, catalog metadata with JPEG thumbnails and the FAISS index,
-so the Space never embeds the catalog at start-up.
+The bundle holds catalog metadata with JPEG thumbnails, the FAISS index and a few example query images, so the demo
+never embeds the catalog at start-up. Upload it as a Hugging Face dataset repo for the hosted demo:
+    huggingface-cli upload USER/REPO demo_assets . --repo-type=dataset
 
 Usage:
-    python -m src.export_demo [--data data/processed/sample_10k.parquet] [--out space]
+    python -m src.export_demo [--data data/processed/sample_10k.parquet] [--out demo_assets]
 """
 
 from __future__ import annotations
@@ -22,8 +23,6 @@ from src.index import build_index, index_paths, save_index
 
 MODEL_KEY = "clip_b32"
 CATALOG_COLS = ["id", "productDisplayName", "articleType", "baseColour", "gender", "usage", "masterCategory"]
-SRC_FILES = ["__init__.py", "embed.py", "index.py", "search.py", "translate.py"]
-APP_FILES = {"app.py": "app.py", "requirements.txt": "requirements.txt", "SPACE_README.md": "README.md"}
 EXAMPLE_TYPES = ["Tshirts", "Casual Shoes", "Handbags"]
 SEED = 42
 
@@ -59,28 +58,22 @@ def export(data_path: Path, out: Path) -> None:
 
     if out.exists():
         shutil.rmtree(out)
-    assets = out / "assets"
-    (assets / "examples").mkdir(parents=True)
-    (out / "src").mkdir()
-    for name in SRC_FILES:
-        shutil.copy(Path("src") / name, out / "src" / name)
-    for name, dest in APP_FILES.items():
-        shutil.copy(Path("app") / name, out / dest)
+    (out / "examples").mkdir(parents=True)
 
-    catalog_with_images(products).to_parquet(assets / "catalog.parquet", index=False)
-    faiss.write_index(index, str(assets / "index.faiss"))
-    np.save(assets / "index_ids.npy", ids)
+    catalog_with_images(products).to_parquet(out / "catalog.parquet", index=False)
+    faiss.write_index(index, str(out / "index.faiss"))
+    np.save(out / "index_ids.npy", ids)
     for _, p in pick_examples(products).iterrows():
-        shutil.copy(IMAGES_DIR / p["image_path"], assets / "examples" / f"{p['articleType'].replace(' ', '_')}.jpg")
+        shutil.copy(IMAGES_DIR / p["image_path"], out / "examples" / f"{p['articleType'].replace(' ', '_')}.jpg")
 
     size = sum(f.stat().st_size for f in out.rglob("*") if f.is_file()) / 1e6
-    print(f"Space bundle: {out} ({len(products)} products, {size:.0f} MB)")
+    print(f"Demo assets: {out} ({len(products)} products, {size:.0f} MB)")
 
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--data", type=Path, default=Path("data/processed/sample_10k.parquet"))
-    p.add_argument("--out", type=Path, default=Path("space"))
+    p.add_argument("--out", type=Path, default=Path("demo_assets"))
     args = p.parse_args()
     export(args.data, args.out)
 

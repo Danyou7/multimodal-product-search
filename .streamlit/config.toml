@@ -1,0 +1,5 @@
+[server]
+maxUploadSize = 5  # MB, matches MAX_UPLOAD_MB in app/app.py
+
+[browser]
+gatherUsageStats = false
