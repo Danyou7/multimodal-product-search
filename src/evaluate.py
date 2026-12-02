@@ -23,9 +23,10 @@ import yaml
 from PIL import Image
 
 from src.baselines import TfidfSearcher
-from src.embed import IMAGES_DIR, MODELS, Encoder, load_or_embed
+from src.embed import IMAGES_DIR, MODELS, TEXT_ENCODERS, Encoder, MultilingualTextEncoder, load_or_embed
 from src.index import build_index
 from src.search import top_k
+from src.translate import TRANSLATOR, Translator
 from src.validate_queries import load_queries, relevant_mask, validate
 
 DEPTH = 10  # ranking depth used for every metric
@@ -44,15 +45,21 @@ class Method(Protocol):
 
 
 class ClipMethod:
-    """Zero-shot CLIP: query embedding vs cached image embeddings of the searchable products."""
+    """Zero-shot CLIP: query embedding vs cached image embeddings of the searchable products.
 
-    def __init__(self, name: str, data_path: Path, mask: np.ndarray):
-        emb, ids = load_or_embed(name, data_path)
-        self.name, self.ids, self.index = name, ids[mask], build_index(emb[mask])
-        self.enc = Encoder.load(name)
+    `image_key` picks the image model when the text encoder is a separate model (mclip)."""
+
+    def __init__(self, name: str, pool_ids: np.ndarray, data_path: Path, split: str,
+                 image_key: str | None = None, text_encoder: Any = None):
+        image_key = image_key or name
+        emb, ids = load_or_embed(image_key, data_path, split)
+        assert np.array_equal(ids, pool_ids), "embedding rows must follow the evaluation pool order"
+        self.name, self.ids, self.index = name, ids, build_index(emb)
+        self.enc = Encoder.load(image_key)
+        self.text_enc = text_encoder or self.enc
 
     def encode(self, query: str) -> np.ndarray:
-        return self.enc.encode_texts([query])[0]
+        return self.text_enc.encode_texts([query])[0]
 
     def encode_image(self, image: Image.Image) -> np.ndarray:
         return self.enc.encode_images([image])[0]
@@ -64,17 +71,55 @@ class ClipMethod:
         return self.index.ntotal * self.index.d * 4  # flat float32 vectors
 
 
-def build_method(name: str, pool: pd.DataFrame, data_path: Path, mask: np.ndarray) -> Method:
+class TranslateMethod:
+    """Translate the given (Indonesian) queries to English, then search with a CLIP method.
+
+    Latency includes translation. Which queries to translate comes from their `lang` label,
+    i.e. an oracle language detector."""
+
+    def __init__(self, name: str, base: ClipMethod, to_translate: set[str]):
+        self.name, self.base, self.to_translate = name, base, to_translate
+        self.translator = Translator()
+        self.translator(["halo"])  # warm-up, keeps model init out of latency
+        self.translations: dict[str, str] = {}
+
+    def encode(self, query: str) -> np.ndarray:
+        if query in self.to_translate:
+            self.translations[query] = self.translator([query])[0]
+            query = self.translations[query]
+        return self.base.encode(query)
+
+    def search(self, q: np.ndarray, k: int) -> np.ndarray:
+        return self.base.search(q, k)
+
+    def index_bytes(self) -> int:
+        return self.base.index_bytes()
+
+
+TRANSLATED = {"clip_b32_translate": "clip_b32"}  # method -> CLIP model used after translation
+
+
+def build_method(name: str, pool: pd.DataFrame, data_path: Path, split: str, id_queries: set[str]) -> Method:
+    pool_ids = pool["id"].to_numpy()
     if name == "tfidf":
         return TfidfSearcher(pool)
     if name in MODELS:
-        return ClipMethod(name, data_path, mask)
+        return ClipMethod(name, pool_ids, data_path, split)
+    if name in TEXT_ENCODERS:
+        return ClipMethod(name, pool_ids, data_path, split, TEXT_ENCODERS[name][1], MultilingualTextEncoder(name))
+    if name in TRANSLATED:
+        return TranslateMethod(name, ClipMethod(TRANSLATED[name], pool_ids, data_path, split), id_queries)
     raise ValueError(f"unknown method {name!r}")
 
 
 def method_info(name: str) -> dict[str, str]:
     if name == "tfidf":
         return {"impl": "sklearn TfidfVectorizer on productDisplayName", "version": sklearn.__version__}
+    if name in TEXT_ENCODERS:
+        text_model, image_key = TEXT_ENCODERS[name]
+        return {"text_model": text_model, "image_model": method_info(image_key)}
+    if name in TRANSLATED:
+        return {"translator": TRANSLATOR, "then": method_info(TRANSLATED[name])}
     arch, pretrained = MODELS[name]
     return {"arch": arch, "pretrained": pretrained, "open_clip_version": open_clip.__version__}
 
@@ -212,7 +257,7 @@ def run(config_path: Path) -> Path:
 
     def method(name: str) -> Method:
         if name not in methods:
-            methods[name] = build_method(name, pool, data_path, mask)
+            methods[name] = build_method(name, pool, data_path, cfg["split"], id_queries)
             methods[name].search(methods[name].encode("warm up"), DEPTH)  # keep one-off init out of latency
         return methods[name]
 
@@ -224,6 +269,7 @@ def run(config_path: Path) -> Path:
 
     # Text -> image
     queries = load_queries(Path(cfg["queries"]))
+    id_queries = {q["query"] for q in queries if q["lang"] == "id"}
     _, issues = validate(queries, {"pool": pool}, primary="pool")
     if errors := [i for i in issues if i[0] == "error"]:
         raise SystemExit(f"Fix query errors first (python -m src.validate_queries): {errors[:5]}")
@@ -241,6 +287,9 @@ def run(config_path: Path) -> Path:
             compare(per_query, cfg.get("comparisons", []), n_boot, seed, ["lang"]),  # type groups too small for CIs
             latency(per_query, {n: method(n).index_bytes() for n in cfg["methods"]}), rankings)
     _write(out, "", *text)
+    translations = {n: m.translations for n, m in methods.items() if isinstance(m, TranslateMethod)}
+    if translations:
+        (out / "translations.json").write_text(json.dumps(translations, indent=2, ensure_ascii=False), encoding="utf-8")
     meta |= {"n_queries": len(queries)}
 
     # Image -> image

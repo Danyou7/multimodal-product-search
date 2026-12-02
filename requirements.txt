@@ -10,3 +10,8 @@ open_clip_torch>=2.24
 faiss-cpu>=1.8
 torch>=2.1
 tabulate
+transformers>=4.40
+sentencepiece
+sentence-transformers>=3
+pyyaml
+scipy
