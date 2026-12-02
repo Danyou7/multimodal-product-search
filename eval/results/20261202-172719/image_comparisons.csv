@@ -1,0 +1,15 @@
+method,reference,group,metric,n_queries,diff,ci_low,ci_high,ci_excludes_0,relevance
+clip_large,clip_b32,all,recall@1,500,0.0,-0.038,0.038,False,strict
+clip_large,clip_b32,all,recall@5,500,-0.014,-0.056049999999999996,0.032,False,strict
+clip_large,clip_b32,all,recall@10,500,-0.026,-0.06,0.008,False,strict
+clip_large,clip_b32,all,precision@5,500,-0.0064,-0.023610000000000003,0.0096,False,strict
+clip_large,clip_b32,all,precision@10,500,-0.0025999999999999986,-0.013205,0.0078000000000000005,False,strict
+clip_large,clip_b32,all,map@10,500,-0.00305767258755354,-0.018551353647014362,0.011038333333333332,False,strict
+clip_large,clip_b32,all,ndcg@10,500,-0.00430102389846947,-0.021510436797434147,0.012455108452918095,False,strict
+clip_large,clip_b32,all,recall@1,500,0.03,-0.006,0.064,False,loose
+clip_large,clip_b32,all,recall@5,500,0.012,-0.008,0.032,False,loose
+clip_large,clip_b32,all,recall@10,500,-0.002,-0.016,0.012,False,loose
+clip_large,clip_b32,all,precision@5,500,0.036,0.01839,0.055200000000000006,True,loose
+clip_large,clip_b32,all,precision@10,500,0.039799999999999995,0.025795000000000002,0.0538,True,loose
+clip_large,clip_b32,all,map@10,500,0.04839273085159989,0.030435927469135805,0.06531064255007558,True,loose
+clip_large,clip_b32,all,ndcg@10,500,0.03683073084746562,0.020860628037321357,0.051693948657068334,True,loose

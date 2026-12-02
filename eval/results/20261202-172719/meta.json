@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-02T17:27:19",
+  "git_commit": "3a62080",
+  "data": "data\\processed\\sample_10k.parquet",
+  "split": "test",
+  "n_products": 1455,
+  "n_queries": 100,
+  "n_image_queries": 500,
+  "image_relevance": {
+    "strict": [
+      "articleType",
+      "baseColour"
+    ],
+    "loose": [
+      "articleType"
+    ]
+  },
+  "methods": {
+    "tfidf": {
+      "impl": "sklearn TfidfVectorizer on productDisplayName",
+      "version": "1.6.1"
+    },
+    "clip_b32": {
+      "arch": "ViT-B-32-quickgelu",
+      "pretrained": "openai",
+      "open_clip_version": "4.2.2"
+    },
+    "clip_large": {
+      "arch": "ViT-L-14-quickgelu",
+      "pretrained": "openai",
+      "open_clip_version": "4.2.2"
+    },
+    "clip_b32_translate": {
+      "translator": "Helsinki-NLP/opus-mt-id-en",
+      "then": {
+        "arch": "ViT-B-32-quickgelu",
+        "pretrained": "openai",
+        "open_clip_version": "4.2.2"
+      }
+    },
+    "mclip": {
+      "text_model": "sentence-transformers/clip-ViT-B-32-multilingual-v1",
+      "image_model": {
+        "arch": "ViT-B-32-quickgelu",
+        "pretrained": "openai",
+        "open_clip_version": "4.2.2"
+      }
+    }
+  }
+}
