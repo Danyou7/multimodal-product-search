@@ -85,6 +85,8 @@ def validate(queries: list[dict], eval_sets: dict[str, pd.DataFrame],
     catalog = next(iter(eval_sets.values()))
     for qid, q in by_id.items():
         rule = q.get("relevant_if")
+        if not str(q.get("query") or "").strip():
+            issues.append(("error", qid, "query is empty"))
         if q.get("lang") not in LANGS:
             issues.append(("error", qid, f"lang must be one of {sorted(LANGS)}"))
         if q.get("type") not in KNOWN_TYPES:

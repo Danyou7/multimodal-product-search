@@ -50,6 +50,12 @@ def test_flags_bad_pairs() -> None:
     assert any("already paired" in e for e in errs)
 
 
+def test_flags_unfilled_template_slot() -> None:
+    errs = _errors([_q("t1", rule={}, query="")])
+    assert "query is empty" in errs
+    assert any("non-empty object" in e for e in errs)
+
+
 def test_report_status_takes_worst_level() -> None:
     report, _ = validate([_q("t1", rule={"articleType": "Jeans"}, type="weird")], SETS)
     assert report.loc[0, "status"] == "error"
