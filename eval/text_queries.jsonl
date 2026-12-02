@@ -1,30 +1,30 @@
-{"id": "t001", "query": "", "lang": "en", "paired_with": "t002", "relevant_if": {}, "type": "category"}
-{"id": "t002", "query": "", "lang": "id", "paired_with": "t001", "relevant_if": {}, "type": "category"}
-{"id": "t003", "query": "", "lang": "en", "paired_with": "t004", "relevant_if": {}, "type": "category"}
-{"id": "t004", "query": "", "lang": "id", "paired_with": "t003", "relevant_if": {}, "type": "category"}
-{"id": "t005", "query": "", "lang": "en", "paired_with": "t006", "relevant_if": {}, "type": "category"}
-{"id": "t006", "query": "", "lang": "id", "paired_with": "t005", "relevant_if": {}, "type": "category"}
-{"id": "t007", "query": "", "lang": "en", "paired_with": "t008", "relevant_if": {}, "type": "category+color"}
-{"id": "t008", "query": "", "lang": "id", "paired_with": "t007", "relevant_if": {}, "type": "category+color"}
-{"id": "t009", "query": "", "lang": "en", "paired_with": "t010", "relevant_if": {}, "type": "category+color"}
-{"id": "t010", "query": "", "lang": "id", "paired_with": "t009", "relevant_if": {}, "type": "category+color"}
-{"id": "t011", "query": "", "lang": "en", "paired_with": "t012", "relevant_if": {}, "type": "category+color"}
-{"id": "t012", "query": "", "lang": "id", "paired_with": "t011", "relevant_if": {}, "type": "category+color"}
-{"id": "t013", "query": "", "lang": "en", "paired_with": "t014", "relevant_if": {}, "type": "category+color+gender"}
-{"id": "t014", "query": "", "lang": "id", "paired_with": "t013", "relevant_if": {}, "type": "category+color+gender"}
-{"id": "t015", "query": "", "lang": "en", "paired_with": "t016", "relevant_if": {}, "type": "category+color+gender"}
-{"id": "t016", "query": "", "lang": "id", "paired_with": "t015", "relevant_if": {}, "type": "category+color+gender"}
-{"id": "t017", "query": "", "lang": "en", "paired_with": "t018", "relevant_if": {}, "type": "category+color+gender"}
-{"id": "t018", "query": "", "lang": "id", "paired_with": "t017", "relevant_if": {}, "type": "category+color+gender"}
-{"id": "t019", "query": "", "lang": "en", "paired_with": "t020", "relevant_if": {}, "type": "usage"}
-{"id": "t020", "query": "", "lang": "id", "paired_with": "t019", "relevant_if": {}, "type": "usage"}
-{"id": "t021", "query": "", "lang": "en", "paired_with": "t022", "relevant_if": {}, "type": "usage"}
-{"id": "t022", "query": "", "lang": "id", "paired_with": "t021", "relevant_if": {}, "type": "usage"}
-{"id": "t023", "query": "", "lang": "en", "paired_with": "t024", "relevant_if": {}, "type": "usage"}
-{"id": "t024", "query": "", "lang": "id", "paired_with": "t023", "relevant_if": {}, "type": "usage"}
-{"id": "t025", "query": "", "lang": "en", "paired_with": "t026", "relevant_if": {}, "type": "descriptive"}
-{"id": "t026", "query": "", "lang": "id", "paired_with": "t025", "relevant_if": {}, "type": "descriptive"}
-{"id": "t027", "query": "", "lang": "en", "paired_with": "t028", "relevant_if": {}, "type": "descriptive"}
-{"id": "t028", "query": "", "lang": "id", "paired_with": "t027", "relevant_if": {}, "type": "descriptive"}
-{"id": "t029", "query": "", "lang": "en", "paired_with": "t030", "relevant_if": {}, "type": "descriptive"}
-{"id": "t030", "query": "", "lang": "id", "paired_with": "t029", "relevant_if": {}, "type": "descriptive"}
+{"id": "t001", "query": "wrist watch", "lang": "en", "paired_with": "t002", "relevant_if": {"articleType": "Watches"}, "type": "category"}
+{"id": "t002", "query": "jam tangan", "lang": "id", "paired_with": "t001", "relevant_if": {"articleType": "Watches"}, "type": "category"}
+{"id": "t003", "query": "handbag", "lang": "en", "paired_with": "t004", "relevant_if": {"articleType": "Handbags"}, "type": "category"}
+{"id": "t004", "query": "tas tangan", "lang": "id", "paired_with": "t003", "relevant_if": {"articleType": "Handbags"}, "type": "category"}
+{"id": "t005", "query": "sports shoes", "lang": "en", "paired_with": "t006", "relevant_if": {"articleType": "Sports Shoes"}, "type": "category"}
+{"id": "t006", "query": "sepatu olahraga", "lang": "id", "paired_with": "t005", "relevant_if": {"articleType": "Sports Shoes"}, "type": "category"}
+{"id": "t007", "query": "white shirt", "lang": "en", "paired_with": "t008", "relevant_if": {"articleType": "Shirts", "baseColour": "White"}, "type": "category+color"}
+{"id": "t008", "query": "kemeja putih", "lang": "id", "paired_with": "t007", "relevant_if": {"articleType": "Shirts", "baseColour": "White"}, "type": "category+color"}
+{"id": "t009", "query": "black socks", "lang": "en", "paired_with": "t010", "relevant_if": {"articleType": "Socks", "baseColour": "Black"}, "type": "category+color"}
+{"id": "t010", "query": "kaus kaki hitam", "lang": "id", "paired_with": "t009", "relevant_if": {"articleType": "Socks", "baseColour": "Black"}, "type": "category+color"}
+{"id": "t011", "query": "silver ring", "lang": "en", "paired_with": "t012", "relevant_if": {"articleType": "Ring", "baseColour": "Silver"}, "type": "category+color"}
+{"id": "t012", "query": "cincin perak", "lang": "id", "paired_with": "t011", "relevant_if": {"articleType": "Ring", "baseColour": "Silver"}, "type": "category+color"}
+{"id": "t013", "query": "black casual shoes for men", "lang": "en", "paired_with": "t014", "relevant_if": {"articleType": "Casual Shoes", "baseColour": "Black", "gender": "Men"}, "type": "category+color+gender"}
+{"id": "t014", "query": "sepatu kasual hitam pria", "lang": "id", "paired_with": "t013", "relevant_if": {"articleType": "Casual Shoes", "baseColour": "Black", "gender": "Men"}, "type": "category+color+gender"}
+{"id": "t015", "query": "wallet for women", "lang": "en", "paired_with": "t016", "relevant_if": {"articleType": "Wallets", "gender": "Women"}, "type": "category+gender"}
+{"id": "t016", "query": "dompet wanita", "lang": "id", "paired_with": "t015", "relevant_if": {"articleType": "Wallets", "gender": "Women"}, "type": "category+gender"}
+{"id": "t017", "query": "perfume for men", "lang": "en", "paired_with": "t018", "relevant_if": {"articleType": "Perfume and Body Mist", "gender": "Men"}, "type": "category+gender"}
+{"id": "t018", "query": "parfum pria", "lang": "id", "paired_with": "t017", "relevant_if": {"articleType": "Perfume and Body Mist", "gender": "Men"}, "type": "category+gender"}
+{"id": "t019", "query": "winter clothes", "lang": "en", "paired_with": "t020", "relevant_if": {"articleType": ["Sweaters", "Jackets", "Sweatshirts"]}, "type": "usage"}
+{"id": "t020", "query": "pakaian musim dingin", "lang": "id", "paired_with": "t019", "relevant_if": {"articleType": ["Sweaters", "Jackets", "Sweatshirts"]}, "type": "usage"}
+{"id": "t021", "query": "sportswear", "lang": "en", "paired_with": "t022", "relevant_if": {"usage": "Sports", "masterCategory": "Apparel"}, "type": "usage"}
+{"id": "t022", "query": "pakaian olahraga", "lang": "id", "paired_with": "t021", "relevant_if": {"usage": "Sports", "masterCategory": "Apparel"}, "type": "usage"}
+{"id": "t023", "query": "traditional clothing", "lang": "en", "paired_with": "t024", "relevant_if": {"usage": "Ethnic", "masterCategory": "Apparel"}, "type": "usage"}
+{"id": "t024", "query": "pakaian tradisional", "lang": "id", "paired_with": "t023", "relevant_if": {"usage": "Ethnic", "masterCategory": "Apparel"}, "type": "usage"}
+{"id": "t025", "query": "something to wear at the beach", "lang": "en", "paired_with": "t026", "relevant_if": {"articleType": ["Flip Flops", "Shorts", "Swimwear"]}, "type": "descriptive"}
+{"id": "t026", "query": "sesuatu untuk dipakai di pantai", "lang": "id", "paired_with": "t025", "relevant_if": {"articleType": ["Flip Flops", "Shorts", "Swimwear"]}, "type": "descriptive"}
+{"id": "t027", "query": "what to wear to a job interview", "lang": "en", "paired_with": "t028", "relevant_if": {"usage": "Formal", "masterCategory": "Apparel"}, "type": "descriptive"}
+{"id": "t028", "query": "pakaian untuk wawancara kerja", "lang": "id", "paired_with": "t027", "relevant_if": {"usage": "Formal", "masterCategory": "Apparel"}, "type": "descriptive"}
+{"id": "t029", "query": "something to protect my eyes from the sun", "lang": "en", "paired_with": "t030", "relevant_if": {"articleType": "Sunglasses"}, "type": "descriptive"}
+{"id": "t030", "query": "sesuatu untuk melindungi mata dari sinar matahari", "lang": "id", "paired_with": "t029", "relevant_if": {"articleType": "Sunglasses"}, "type": "descriptive"}

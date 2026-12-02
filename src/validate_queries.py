@@ -22,7 +22,7 @@ EVAL_SETS = {
     "full_test": Path("data/processed/products.parquet"),
 }
 LANGS = {"en", "id"}
-KNOWN_TYPES = {"category", "category+color", "category+color+gender", "usage", "descriptive"}
+KNOWN_TYPES = {"category", "category+color", "category+gender", "category+color+gender", "usage", "descriptive"}
 REQUIRED_FIELDS = {"id", "query", "lang", "relevant_if", "type"}
 MIN_RELEVANT = 5
 
