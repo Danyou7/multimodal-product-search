@@ -1,6 +1,6 @@
 {
   "date": "2026-12-02T16:00:54",
-  "git_commit": "7f35a53",
+  "git_commit": "350a8a8",
   "data": "data\\processed\\sample_10k.parquet",
   "split": "test",
   "n_products": 1455,
