@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-02T16:00:54",
+  "git_commit": "7f35a53",
+  "data": "data\\processed\\sample_10k.parquet",
+  "split": "test",
+  "n_products": 1455,
+  "n_queries": 30,
+  "methods": {
+    "tfidf": {
+      "impl": "sklearn TfidfVectorizer on productDisplayName",
+      "version": "1.6.1"
+    },
+    "clip_b32": {
+      "arch": "ViT-B-32-quickgelu",
+      "pretrained": "openai",
+      "open_clip_version": "4.2.2"
+    }
+  }
+}
