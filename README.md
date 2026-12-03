@@ -129,7 +129,9 @@ an image and its caption close together.
   split.
 - **Fine-tuning captions reuse the metadata that defines relevance.** Part of the RQ4 gain may come from learning
   the catalogue's labelling scheme rather than better visual understanding.
-- **The demo uses zero-shot `clip_b32`** and searches the whole 10k sample, not only the test split.
+- **The demo runs the best method** (`clip_b32_ft`, with translation for Indonesian) over the whole 10k sample. That
+  includes the sample's train products, which the model saw during fine-tuning, so the demo looks slightly better
+  than the evaluation on unseen products.
 
 ## Run it yourself
 

@@ -50,8 +50,10 @@ class Encoder:
     device: str
 
     @classmethod
-    def load(cls, key: str, device: str | None = None) -> "Encoder":
+    def load(cls, key: str, device: str | None = None, weights: str | None = None) -> "Encoder":
+        """`weights` overrides where the checkpoint is read from (e.g. the demo's downloaded bundle)."""
         arch, pretrained = MODELS[key]
+        pretrained = weights or pretrained
         device = device or ("cuda" if torch.cuda.is_available() else "cpu")
         model, _, preprocess = open_clip.create_model_and_transforms(arch, pretrained=pretrained, device=device)
         return cls(key, model.eval(), preprocess, open_clip.get_tokenizer(arch), device)

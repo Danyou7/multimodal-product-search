@@ -1,7 +1,8 @@
-"""Build the demo asset bundle in `demo_assets/` from the prebuilt clip_b32 index.
+"""Build the demo asset bundle in `demo_assets/` for the best method, clip_b32_ft (+ translation in the app).
 
-The bundle holds catalog metadata with JPEG thumbnails, the FAISS index and a few example query images, so the demo
-never embeds the catalog at start-up. Upload it as a Hugging Face dataset repo for the hosted demo:
+The bundle holds catalog metadata with JPEG thumbnails, the fine-tuned checkpoint, its FAISS index and a few example
+query images, so the demo never embeds the catalog at start-up. Needs artifacts/models/clip_b32_ft.pt
+(python -m src.finetune --mode full). Upload it as a Hugging Face dataset repo for the hosted demo:
     huggingface-cli upload USER/REPO demo_assets . --repo-type=dataset
 
 Usage:
@@ -18,10 +19,10 @@ import faiss
 import numpy as np
 import pandas as pd
 
-from src.embed import IMAGES_DIR, load_or_embed
-from src.index import build_index, index_paths, save_index
+from src.embed import IMAGES_DIR, MODELS, load_or_embed
+from src.index import build_index
 
-MODEL_KEY = "clip_b32"
+MODEL_KEY = "clip_b32_ft"
 CATALOG_COLS = ["id", "productDisplayName", "articleType", "baseColour", "gender", "usage", "masterCategory"]
 EXAMPLE_TYPES = ["Tshirts", "Casual Shoes", "Handbags"]
 SEED = 42
@@ -35,14 +36,9 @@ def catalog_with_images(products: pd.DataFrame, images_dir: Path = IMAGES_DIR) -
 
 
 def index_for(data_path: Path) -> tuple[faiss.Index, np.ndarray]:
-    """Reuse the saved full-dataset index, or build it from (cached) embeddings."""
-    idx_path, ids_path = index_paths(MODEL_KEY, data_path.stem, None)
-    if idx_path.exists():
-        return faiss.read_index(str(idx_path)), np.load(ids_path)
+    """Exact index over the (cached) catalogue embeddings; the cache is invalidated when the checkpoint changes."""
     emb, ids = load_or_embed(MODEL_KEY, data_path)
-    index = build_index(emb)
-    save_index(index, ids, MODEL_KEY, data_path.stem, None)
-    return index, ids
+    return build_index(emb), ids
 
 
 def pick_examples(products: pd.DataFrame, seed: int = SEED) -> pd.DataFrame:
@@ -52,6 +48,9 @@ def pick_examples(products: pd.DataFrame, seed: int = SEED) -> pd.DataFrame:
 
 
 def export(data_path: Path, out: Path) -> None:
+    checkpoint = Path(MODELS[MODEL_KEY][1])
+    if not checkpoint.is_file():
+        raise SystemExit(f"{checkpoint} not found: train it with `python -m src.finetune --mode full`")
     products = pd.read_parquet(data_path)
     index, ids = index_for(data_path)
     assert set(ids) == set(products["id"]), "index and catalog cover different products"
@@ -63,6 +62,8 @@ def export(data_path: Path, out: Path) -> None:
     catalog_with_images(products).to_parquet(out / "catalog.parquet", index=False)
     faiss.write_index(index, str(out / "index.faiss"))
     np.save(out / "index_ids.npy", ids)
+    shutil.copy(checkpoint, out / "model.pt")
+    shutil.copy(checkpoint.with_suffix(".json"), out / "model.json")  # training log, for provenance
     for _, p in pick_examples(products).iterrows():
         shutil.copy(IMAGES_DIR / p["image_path"], out / "examples" / f"{p['articleType'].replace(' ', '_')}.jpg")
 

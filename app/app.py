@@ -30,7 +30,7 @@ from src.search import top_k  # noqa: E402
 from src.translate import Translator  # noqa: E402
 
 LOCAL_ASSETS = ROOT / "demo_assets"
-MODEL_KEY = "clip_b32"
+MODEL_KEY = "clip_b32_ft"  # best method in the evaluation, used with translation for Indonesian
 K, COLS = 12, 6
 MAX_QUERY_CHARS = 200
 MAX_UPLOAD_MB = 5  # also enforced by server.maxUploadSize in .streamlit/config.toml
@@ -117,7 +117,7 @@ def load_demo() -> Demo:
     assets = assets_dir()
     return Demo(catalog=pd.read_parquet(assets / "catalog.parquet").set_index("id"),
                 index=faiss.read_index(str(assets / "index.faiss")), ids=np.load(assets / "index_ids.npy"),
-                enc=Encoder.load(MODEL_KEY, device="cpu"), translator=Translator(),
+                enc=Encoder.load(MODEL_KEY, device="cpu", weights=str(assets / "model.pt")), translator=Translator(),
                 examples=sorted((assets / "examples").glob("*.jpg")))
 
 
@@ -180,15 +180,16 @@ def sidebar(n_products: int) -> None:
             "or upload a photo, and it returns the 12 most similar products.\n\n"
             "**How it works**\n"
             "1. Every product photo was embedded once with **CLIP ViT-B/32**, which maps images and text into the "
-            "same vector space.\n"
+            "same vector space. The model was **fine-tuned** on 31k catalogue photos paired with their product "
+            "descriptions.\n"
             "2. Your query is embedded with the same model. Indonesian queries are first translated to English "
             "with `opus-mt-id-en`.\n"
             "3. **FAISS** finds the nearest products by cosine similarity, which is the score under each result.\n\n"
-            "**Evaluation** (nDCG@10 on 100 text queries)\n"
-            "- CLIP beats keyword search (TF-IDF): 0.45 vs 0.26\n"
-            "- Indonesian queries: 0.27 with plain CLIP, 0.57 when translated first\n\n"
+            "**Evaluation** (nDCG@10 on 100 text queries, unseen test products)\n"
+            "- This setup: **0.65**, vs 0.45 for off-the-shelf CLIP and 0.26 for keyword search (TF-IDF)\n"
+            "- Indonesian queries: 0.60, vs 0.27 for off-the-shelf CLIP\n\n"
             "**Limits**: it matches what products *look like*, so queries about purpose or season "
-            "(\"something for winter\") work less well, and colours are often confused with near shades.")
+            "(\"something for winter\") work less well, and near shades (black/grey, blue/navy) still get mixed up.")
         st.caption(f"[Code, evaluation and full results]({CODE_URL}) · "
                    f"[Dataset]({DATA_URL}) (MIT) · Built by Danu Tirta")
 
