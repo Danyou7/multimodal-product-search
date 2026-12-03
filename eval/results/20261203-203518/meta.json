@@ -1,0 +1,387 @@
+{
+  "date": "2026-12-03T20:35:18",
+  "git_commit": "e5d9a33",
+  "data": "data\\processed\\sample_10k.parquet",
+  "split": "test",
+  "n_products": 1455,
+  "n_queries": 100,
+  "n_image_queries": 500,
+  "image_relevance": {
+    "strict": [
+      "articleType",
+      "baseColour"
+    ],
+    "loose": [
+      "articleType"
+    ]
+  },
+  "methods": {
+    "tfidf": {
+      "impl": "sklearn TfidfVectorizer on productDisplayName",
+      "version": "1.6.1"
+    },
+    "clip_b32": {
+      "arch": "ViT-B-32-quickgelu",
+      "pretrained": "openai",
+      "weights": "openai",
+      "open_clip_version": "4.2.2"
+    },
+    "clip_large": {
+      "arch": "ViT-L-14-quickgelu",
+      "pretrained": "openai",
+      "weights": "openai",
+      "open_clip_version": "4.2.2"
+    },
+    "clip_b32_translate": {
+      "translator": "Helsinki-NLP/opus-mt-id-en",
+      "then": {
+        "arch": "ViT-B-32-quickgelu",
+        "pretrained": "openai",
+        "weights": "openai",
+        "open_clip_version": "4.2.2"
+      }
+    },
+    "mclip": {
+      "text_model": "sentence-transformers/clip-ViT-B-32-multilingual-v1",
+      "image_model": {
+        "arch": "ViT-B-32-quickgelu",
+        "pretrained": "openai",
+        "weights": "openai",
+        "open_clip_version": "4.2.2"
+      }
+    },
+    "clip_b32_ft": {
+      "arch": "ViT-B-32-quickgelu",
+      "pretrained": "artifacts/models/clip_b32_ft.pt",
+      "weights": "clip_b32_ft.pt:302656371:1796304731",
+      "open_clip_version": "4.2.2",
+      "finetune": {
+        "base": "clip_b32",
+        "arch": "ViT-B-32-quickgelu",
+        "pretrained": "openai",
+        "mode": "full",
+        "trainable_params": 151277313,
+        "data": "data/processed/products.parquet",
+        "n_train": 31108,
+        "n_val": 6666,
+        "epochs_max": 10,
+        "batch_size": 128,
+        "lr": 1e-05,
+        "weight_decay": 0.1,
+        "no_decay": "biases, gains, logit_scale",
+        "schedule": "cosine, no warmup",
+        "patience": 2,
+        "amp": true,
+        "seed": 42,
+        "device": "cuda",
+        "gpu": "Tesla T4",
+        "open_clip_version": "4.2.2",
+        "torch_version": "2.14.1+cu130",
+        "date": "2026-12-03",
+        "caption_example": "GAS Men Grey Namib Shoes. A grey casual shoes for men, casual wear.",
+        "finished": true,
+        "best_val_loss": 0.3295318839555741,
+        "best_epoch": 10,
+        "history": [
+          {
+            "epoch": 0,
+            "val_loss": 1.1322955894571758
+          },
+          {
+            "epoch": 1,
+            "train_loss": 0.5995697798552336,
+            "val_loss": 0.48388594768979293,
+            "logit_scale": 99.96334075927734,
+            "minutes": 3.514237722716666
+          },
+          {
+            "epoch": 2,
+            "train_loss": 0.35273358066386157,
+            "val_loss": 0.4320078388352739,
+            "logit_scale": 99.96167755126953,
+            "minutes": 6.131801778133333
+          },
+          {
+            "epoch": 3,
+            "train_loss": 0.24853607310066497,
+            "val_loss": 0.40859427900597595,
+            "logit_scale": 99.97020721435547,
+            "minutes": 8.818386440366664
+          },
+          {
+            "epoch": 4,
+            "train_loss": 0.18957481266539775,
+            "val_loss": 0.3749715026849174,
+            "logit_scale": 99.97959899902344,
+            "minutes": 11.50275604355
+          },
+          {
+            "epoch": 5,
+            "train_loss": 0.1490951968134676,
+            "val_loss": 0.37059757811794974,
+            "logit_scale": 99.99437713623047,
+            "minutes": 14.151926389949999
+          },
+          {
+            "epoch": 6,
+            "train_loss": 0.11480616305958587,
+            "val_loss": 0.35236010744948665,
+            "logit_scale": 99.99823760986328,
+            "minutes": 16.78622496405
+          },
+          {
+            "epoch": 7,
+            "train_loss": 0.0878048111059906,
+            "val_loss": 0.3425102163069319,
+            "logit_scale": 100.0,
+            "minutes": 19.551563667499998
+          },
+          {
+            "epoch": 8,
+            "train_loss": 0.07791711981005875,
+            "val_loss": 0.33808267269447834,
+            "logit_scale": 100.0,
+            "minutes": 22.27994908413333
+          },
+          {
+            "epoch": 9,
+            "train_loss": 0.06717243244097311,
+            "val_loss": 0.3329980978191775,
+            "logit_scale": 100.0,
+            "minutes": 24.992527328783336
+          },
+          {
+            "epoch": 10,
+            "train_loss": 0.06469320826646355,
+            "val_loss": 0.3295318839555741,
+            "logit_scale": 100.0,
+            "minutes": 27.807999152033332
+          }
+        ]
+      }
+    },
+    "clip_b32_ft_partial": {
+      "arch": "ViT-B-32-quickgelu",
+      "pretrained": "artifacts/models/clip_b32_ft_partial.pt",
+      "weights": "clip_b32_ft_partial.pt:302658899:1796304747",
+      "open_clip_version": "4.2.2",
+      "finetune": {
+        "base": "clip_b32",
+        "arch": "ViT-B-32-quickgelu",
+        "pretrained": "openai",
+        "mode": "partial",
+        "trainable_params": 10898177,
+        "data": "data/processed/products.parquet",
+        "n_train": 31108,
+        "n_val": 6666,
+        "epochs_max": 10,
+        "batch_size": 128,
+        "lr": 3e-05,
+        "weight_decay": 0.1,
+        "no_decay": "biases, gains, logit_scale",
+        "schedule": "cosine, no warmup",
+        "patience": 2,
+        "amp": true,
+        "seed": 42,
+        "device": "cuda",
+        "gpu": "Tesla T4",
+        "open_clip_version": "4.2.2",
+        "torch_version": "2.14.1+cu130",
+        "date": "2026-12-03",
+        "caption_example": "GAS Men Grey Namib Shoes. A grey casual shoes for men, casual wear.",
+        "finished": true,
+        "best_val_loss": 0.4326324415947273,
+        "best_epoch": 10,
+        "history": [
+          {
+            "epoch": 0,
+            "val_loss": 1.1322955894571758
+          },
+          {
+            "epoch": 1,
+            "train_loss": 0.6929451716534886,
+            "val_loss": 0.5833748454290065,
+            "logit_scale": 99.85453033447266,
+            "minutes": 2.2426531866999992
+          },
+          {
+            "epoch": 2,
+            "train_loss": 0.4633401682592714,
+            "val_loss": 0.522291033959339,
+            "logit_scale": 99.81359100341797,
+            "minutes": 4.448753977966665
+          },
+          {
+            "epoch": 3,
+            "train_loss": 0.3627176520878395,
+            "val_loss": 0.49349884256528326,
+            "logit_scale": 99.81288146972656,
+            "minutes": 6.705305683783331
+          },
+          {
+            "epoch": 4,
+            "train_loss": 0.29890152910118734,
+            "val_loss": 0.47373966798029826,
+            "logit_scale": 99.8287353515625,
+            "minutes": 8.963133800583334
+          },
+          {
+            "epoch": 5,
+            "train_loss": 0.24678886237213152,
+            "val_loss": 0.45493524297378896,
+            "logit_scale": 99.87552642822266,
+            "minutes": 11.138281714266661
+          },
+          {
+            "epoch": 6,
+            "train_loss": 0.20904859498817735,
+            "val_loss": 0.44337670191644085,
+            "logit_scale": 99.93760681152344,
+            "minutes": 13.340175535333334
+          },
+          {
+            "epoch": 7,
+            "train_loss": 0.18205589430077085,
+            "val_loss": 0.4394373296797186,
+            "logit_scale": 99.9891357421875,
+            "minutes": 15.54284035653333
+          },
+          {
+            "epoch": 8,
+            "train_loss": 0.16697258900835682,
+            "val_loss": 0.4357684933223633,
+            "logit_scale": 100.0,
+            "minutes": 17.758501095999993
+          },
+          {
+            "epoch": 9,
+            "train_loss": 0.14937498809869398,
+            "val_loss": 0.4338336755054118,
+            "logit_scale": 100.0,
+            "minutes": 19.98928940873333
+          },
+          {
+            "epoch": 10,
+            "train_loss": 0.1532426613685771,
+            "val_loss": 0.4326324415947273,
+            "logit_scale": 100.0,
+            "minutes": 22.271468040349994
+          }
+        ]
+      }
+    },
+    "clip_b32_ft_translate": {
+      "translator": "Helsinki-NLP/opus-mt-id-en",
+      "then": {
+        "arch": "ViT-B-32-quickgelu",
+        "pretrained": "artifacts/models/clip_b32_ft.pt",
+        "weights": "clip_b32_ft.pt:302656371:1796304731",
+        "open_clip_version": "4.2.2",
+        "finetune": {
+          "base": "clip_b32",
+          "arch": "ViT-B-32-quickgelu",
+          "pretrained": "openai",
+          "mode": "full",
+          "trainable_params": 151277313,
+          "data": "data/processed/products.parquet",
+          "n_train": 31108,
+          "n_val": 6666,
+          "epochs_max": 10,
+          "batch_size": 128,
+          "lr": 1e-05,
+          "weight_decay": 0.1,
+          "no_decay": "biases, gains, logit_scale",
+          "schedule": "cosine, no warmup",
+          "patience": 2,
+          "amp": true,
+          "seed": 42,
+          "device": "cuda",
+          "gpu": "Tesla T4",
+          "open_clip_version": "4.2.2",
+          "torch_version": "2.14.1+cu130",
+          "date": "2026-12-03",
+          "caption_example": "GAS Men Grey Namib Shoes. A grey casual shoes for men, casual wear.",
+          "finished": true,
+          "best_val_loss": 0.3295318839555741,
+          "best_epoch": 10,
+          "history": [
+            {
+              "epoch": 0,
+              "val_loss": 1.1322955894571758
+            },
+            {
+              "epoch": 1,
+              "train_loss": 0.5995697798552336,
+              "val_loss": 0.48388594768979293,
+              "logit_scale": 99.96334075927734,
+              "minutes": 3.514237722716666
+            },
+            {
+              "epoch": 2,
+              "train_loss": 0.35273358066386157,
+              "val_loss": 0.4320078388352739,
+              "logit_scale": 99.96167755126953,
+              "minutes": 6.131801778133333
+            },
+            {
+              "epoch": 3,
+              "train_loss": 0.24853607310066497,
+              "val_loss": 0.40859427900597595,
+              "logit_scale": 99.97020721435547,
+              "minutes": 8.818386440366664
+            },
+            {
+              "epoch": 4,
+              "train_loss": 0.18957481266539775,
+              "val_loss": 0.3749715026849174,
+              "logit_scale": 99.97959899902344,
+              "minutes": 11.50275604355
+            },
+            {
+              "epoch": 5,
+              "train_loss": 0.1490951968134676,
+              "val_loss": 0.37059757811794974,
+              "logit_scale": 99.99437713623047,
+              "minutes": 14.151926389949999
+            },
+            {
+              "epoch": 6,
+              "train_loss": 0.11480616305958587,
+              "val_loss": 0.35236010744948665,
+              "logit_scale": 99.99823760986328,
+              "minutes": 16.78622496405
+            },
+            {
+              "epoch": 7,
+              "train_loss": 0.0878048111059906,
+              "val_loss": 0.3425102163069319,
+              "logit_scale": 100.0,
+              "minutes": 19.551563667499998
+            },
+            {
+              "epoch": 8,
+              "train_loss": 0.07791711981005875,
+              "val_loss": 0.33808267269447834,
+              "logit_scale": 100.0,
+              "minutes": 22.27994908413333
+            },
+            {
+              "epoch": 9,
+              "train_loss": 0.06717243244097311,
+              "val_loss": 0.3329980978191775,
+              "logit_scale": 100.0,
+              "minutes": 24.992527328783336
+            },
+            {
+              "epoch": 10,
+              "train_loss": 0.06469320826646355,
+              "val_loss": 0.3295318839555741,
+              "logit_scale": 100.0,
+              "minutes": 27.807999152033332
+            }
+          ]
+        }
+      }
+    }
+  }
+}
