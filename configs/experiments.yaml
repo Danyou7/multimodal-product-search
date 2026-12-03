@@ -2,19 +2,25 @@
 data: data/processed/sample_10k.parquet
 split: test            # only products of this split are searchable
 queries: eval/text_queries.jsonl
-methods: [tfidf, clip_b32, clip_large, clip_b32_translate, mclip]
+methods: [tfidf, clip_b32, clip_large, clip_b32_translate, mclip,
+          clip_b32_ft, clip_b32_ft_partial, clip_b32_ft_translate]   # *_ft need src.finetune checkpoints
 comparisons:           # [method, reference]: paired bootstrap of (method - reference) per query
   - [clip_b32, tfidf]            # RQ1: semantic vs keyword search
   - [clip_large, clip_b32]       # RQ2: larger model
   - [clip_b32_translate, clip_b32]   # RQ3: translate Indonesian queries first
   - [mclip, clip_b32]                # RQ3: multilingual text encoder
   - [mclip, clip_b32_translate]      # RQ3: which fix is better
+  - [clip_b32_ft, clip_b32]                   # RQ4: fine-tuning
+  - [clip_b32_ft, clip_b32_ft_partial]        # RQ4: full vs last layers only
+  - [clip_b32_ft_translate, clip_b32_translate]   # RQ4: fine-tuning on top of translation
 image_queries:         # image -> image: random test products as queries, each excluded from its own results
   n: 500
   seed: 42
-  methods: [clip_b32, clip_large]
+  methods: [clip_b32, clip_large, clip_b32_ft, clip_b32_ft_partial]
   comparisons:
     - [clip_large, clip_b32]
+    - [clip_b32_ft, clip_b32]
+    - [clip_b32_ft, clip_b32_ft_partial]
 bootstrap:
   n_resamples: 1000
   seed: 42
