@@ -136,6 +136,20 @@ def finetune(mode: str, data_path: Path, out: Path, epochs: int, batch_size: int
     history = [{"epoch": 0, "val_loss": run_epoch(model, val_dl, device)}]
     print(f"[{mode}] {trainable:,} trainable params · {len(train_df)} train / {len(val_df)} val · "
           f"zero-shot val loss {history[0]['val_loss']:.4f}")
+    info = {"base": BASE, "arch": arch, "pretrained": pretrained, "mode": mode, "trainable_params": trainable,
+            "data": str(data_path), "n_train": len(train_df), "n_val": len(val_df), "epochs_max": epochs,
+            "batch_size": batch_size, "lr": lr, "weight_decay": weight_decay, "no_decay": "biases, gains, logit_scale",
+            "schedule": "cosine, no warmup", "patience": patience, "amp": device == "cuda", "seed": seed,
+            "device": device, "gpu": torch.cuda.get_device_name() if device == "cuda" else None,
+            "open_clip_version": open_clip.__version__, "torch_version": torch.__version__,
+            "date": date.today().isoformat(), "caption_example": caption(train_df.iloc[0]), "finished": False}
+
+    def save_info() -> None:
+        """Written after every epoch, so a disconnected run still documents the checkpoint it left behind."""
+        best_h = min(history, key=lambda h: h["val_loss"])
+        info.update(best_val_loss=best_h["val_loss"], best_epoch=best_h["epoch"], history=history)
+        out.with_suffix(".json").write_text(json.dumps(info, indent=2))
+
     best, bad, t0 = history[0]["val_loss"], 0, time.perf_counter()
     out.parent.mkdir(parents=True, exist_ok=True)
     for epoch in range(1, epochs + 1):
@@ -143,25 +157,19 @@ def finetune(mode: str, data_path: Path, out: Path, epochs: int, batch_size: int
         val_loss = run_epoch(model, val_dl, device)
         history.append({"epoch": epoch, "train_loss": train_loss, "val_loss": val_loss,
                         "logit_scale": model.logit_scale.exp().item(), "minutes": (time.perf_counter() - t0) / 60})
-        print(f"[{mode}] epoch {epoch}: train {train_loss:.4f} · val {val_loss:.4f}")
+        print(f"[{mode}] epoch {epoch}: train {train_loss:.4f} · val {val_loss:.4f}", flush=True)
         if val_loss < best:
             best, bad = val_loss, 0
             torch.save({k: v.half() for k, v in model.state_dict().items()}, out)  # fp16 halves the download
         else:
             bad += 1
-            if bad >= patience:
-                print(f"[{mode}] early stop: no val improvement for {patience} epochs")
-                break
+        save_info()
+        if bad >= patience:
+            print(f"[{mode}] early stop: no val improvement for {patience} epochs")
+            break
 
-    info = {"base": BASE, "arch": arch, "pretrained": pretrained, "mode": mode, "trainable_params": trainable,
-            "data": str(data_path), "n_train": len(train_df), "n_val": len(val_df), "epochs_max": epochs,
-            "batch_size": batch_size, "lr": lr, "weight_decay": weight_decay, "no_decay": "biases, gains, logit_scale", "schedule": "cosine, no warmup",
-            "patience": patience, "amp": device == "cuda", "seed": seed, "device": device,
-            "gpu": torch.cuda.get_device_name() if device == "cuda" else None,
-            "open_clip_version": open_clip.__version__, "torch_version": torch.__version__,
-            "best_val_loss": best, "best_epoch": min(history, key=lambda h: h["val_loss"])["epoch"],
-            "history": history, "date": date.today().isoformat(), "caption_example": caption(train_df.iloc[0])}
-    out.with_suffix(".json").write_text(json.dumps(info, indent=2))
+    info["finished"] = True
+    save_info()
     if info["best_epoch"] == 0:
         print(f"[{mode}] fine-tuning never beat zero-shot on val; no checkpoint written")
     return info
