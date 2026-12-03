@@ -23,7 +23,8 @@ import yaml
 from PIL import Image
 
 from src.baselines import TfidfSearcher
-from src.embed import IMAGES_DIR, MODELS, TEXT_ENCODERS, Encoder, MultilingualTextEncoder, load_or_embed
+from src.embed import (IMAGES_DIR, MODELS, TEXT_ENCODERS, Encoder, MultilingualTextEncoder, load_or_embed,
+                       weights_tag)
 from src.index import build_index
 from src.search import top_k
 from src.translate import TRANSLATOR, Translator
@@ -96,7 +97,7 @@ class TranslateMethod:
         return self.base.index_bytes()
 
 
-TRANSLATED = {"clip_b32_translate": "clip_b32"}  # method -> CLIP model used after translation
+TRANSLATED = {"clip_b32_translate": "clip_b32", "clip_b32_ft_translate": "clip_b32_ft"}  # method -> CLIP model used after translation
 
 
 def build_method(name: str, pool: pd.DataFrame, data_path: Path, split: str, id_queries: set[str]) -> Method:
@@ -121,7 +122,11 @@ def method_info(name: str) -> dict[str, str]:
     if name in TRANSLATED:
         return {"translator": TRANSLATOR, "then": method_info(TRANSLATED[name])}
     arch, pretrained = MODELS[name]
-    return {"arch": arch, "pretrained": pretrained, "open_clip_version": open_clip.__version__}
+    info = {"arch": arch, "pretrained": pretrained, "weights": weights_tag(name),
+            "open_clip_version": open_clip.__version__}
+    if (train_info := Path(pretrained).with_suffix(".json")).is_file():  # fine-tuned: record its hyperparameters
+        info["finetune"] = json.loads(train_info.read_text())
+    return info
 
 
 def query_metrics(ranked: np.ndarray, relevant: set[int]) -> dict[str, float]:

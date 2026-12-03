@@ -24,6 +24,9 @@ from PIL import Image
 MODELS: dict[str, tuple[str, str]] = {
     "clip_b32": ("ViT-B-32-quickgelu", "openai"),  # OpenAI weights were trained with QuickGELU
     "clip_large": ("ViT-L-14-quickgelu", "openai"),
+    # Fine-tuned checkpoints written by src.finetune (RQ4); `pretrained` is then a local file.
+    "clip_b32_ft": ("ViT-B-32-quickgelu", "artifacts/models/clip_b32_ft.pt"),
+    "clip_b32_ft_partial": ("ViT-B-32-quickgelu", "artifacts/models/clip_b32_ft_partial.pt"),
 }
 # Multilingual text encoders trained to match an open_clip image space: key -> (HF model, image model key).
 TEXT_ENCODERS: dict[str, tuple[str, str]] = {
@@ -88,6 +91,17 @@ def embed_catalog(enc: Encoder, image_paths: list[str], images_dir: Path = IMAGE
     return np.concatenate(out).astype(np.float32)
 
 
+def weights_tag(model_key: str) -> str:
+    """Identifies the weights: the pretrained tag, or file name + size + mtime for a local checkpoint,
+    so re-training a checkpoint invalidates embeddings cached with the old weights."""
+    pretrained = MODELS[model_key][1]
+    path = Path(pretrained)
+    if not path.is_file():
+        return pretrained
+    stat = path.stat()
+    return f"{path.name}:{stat.st_size}:{int(stat.st_mtime)}"
+
+
 def cache_paths(model_key: str, dataset: str) -> tuple[Path, Path]:
     d = ARTIFACTS / "embeddings" / model_key
     return d / f"{dataset}.npy", d / f"{dataset}_ids.npy"
@@ -101,6 +115,8 @@ def _load_cache(model_key: str, name: str, ids: np.ndarray) -> np.ndarray | None
         return None
     meta = json.loads(meta_path.read_text())
     if (meta["arch"], meta["pretrained"]) != MODELS[model_key] or not np.array_equal(np.load(ids_path), ids):
+        return None
+    if meta.get("weights", meta["pretrained"]) != weights_tag(model_key):
         return None
     return np.load(emb_path)
 
@@ -129,7 +145,7 @@ def load_or_embed(model_key: str, data_path: Path, split: str | None = None, bat
     np.save(emb_path, emb)
     np.save(ids_path, ids)
     arch, pretrained = MODELS[model_key]
-    meta = {"model_key": model_key, "arch": arch, "pretrained": pretrained,
+    meta = {"model_key": model_key, "arch": arch, "pretrained": pretrained, "weights": weights_tag(model_key),
             "open_clip_version": open_clip.__version__, "dataset": str(data_path), "split": split, "n": len(ids),
             "dim": emb.shape[1], "device": enc.device, "seconds": round(time.perf_counter() - t0, 1),
             "date": date.today().isoformat()}
