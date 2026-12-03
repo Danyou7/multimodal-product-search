@@ -148,4 +148,4 @@ app/app.py              Streamlit demo
 tests/                  pytest
 ```
 
-Author: Danu Tirta ([Danyou7](https://github.com/Danyou7))
+Author: Danu Tirta ([Danyou7](https://github.com/Danyou7)). Code licensed under [MIT](LICENSE); the dataset has its own MIT licence (see above).
