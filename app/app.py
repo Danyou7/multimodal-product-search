@@ -172,6 +172,27 @@ def image_tab(demo: Demo) -> None:
     show_results(hits, time.perf_counter() - t0)
 
 
+def sidebar(n_products: int) -> None:
+    with st.sidebar:
+        st.header("About")
+        st.markdown(
+            f"A semantic search engine over **{n_products:,} fashion products**. Describe what you want in words, "
+            "or upload a photo, and it returns the 12 most similar products.\n\n"
+            "**How it works**\n"
+            "1. Every product photo was embedded once with **CLIP ViT-B/32**, which maps images and text into the "
+            "same vector space.\n"
+            "2. Your query is embedded with the same model. Indonesian queries are first translated to English "
+            "with `opus-mt-id-en`.\n"
+            "3. **FAISS** finds the nearest products by cosine similarity, which is the score under each result.\n\n"
+            "**Evaluation** (nDCG@10 on 100 text queries)\n"
+            "- CLIP beats keyword search (TF-IDF): 0.45 vs 0.26\n"
+            "- Indonesian queries: 0.27 with plain CLIP, 0.57 when translated first\n\n"
+            "**Limits**: it matches what products *look like*, so queries about purpose or season "
+            "(\"something for winter\") work less well, and colours are often confused with near shades.")
+        st.caption(f"[Code, evaluation and full results]({CODE_URL}) · "
+                   f"[Dataset]({DATA_URL}) (MIT) · Built by Danu Tirta")
+
+
 def main() -> None:
     st.set_page_config(page_title="Multimodal Product Search (CLIP)", page_icon="👕", layout="wide")
     st.title("Multimodal Product Search")
@@ -180,10 +201,8 @@ def main() -> None:
     except RuntimeError as e:
         st.error(str(e))
         st.stop()
-    st.write(f"Search {len(demo.catalog):,} fashion products by text or by photo. Text and images are embedded with "
-             "CLIP ViT-B/32 into one vector space; FAISS returns the nearest products by cosine similarity. "
-             "Indonesian queries are machine-translated to English first (the best method in the evaluation). "
-             "Each result shows its score, then type · colour · gender and the product name.")
+    st.write(f"Search {len(demo.catalog):,} fashion products by text (English or Indonesian) or by photo.")
+    sidebar(len(demo.catalog))
     text, image = st.tabs(["Text", "Image"])
     with text:
         text_tab(demo)
